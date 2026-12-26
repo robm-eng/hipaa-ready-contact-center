@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { sql } from "../lib/db.mjs";
 import {
   ensureRuntime,
-  handleFaxWebhook,
   handleMessagingWebhook,
   handleVoiceWebhook,
   pruneWebhookEvents,
@@ -93,40 +92,10 @@ test("voice webhook dedupes in Center, drops ignored event types, and a failed a
   }
 });
 
-test("fax and messaging webhooks drop ignored types and store payload only while failed", async () => {
+test("messaging webhooks drop ignored types and store payload only while failed", async () => {
   await resetRuntimeForTests();
   try {
     await ensureRuntime();
-    const ignoredFax = await handleFaxWebhook(event("evt-b1-fax-ignored", "fax.media.processed", { fax_id: "x" }));
-    assert.equal(ignoredFax.ok, true);
-    assert.equal(
-      (await sql("select event_id from webhook_events where event_id = $1", ["evt-b1-fax-ignored"])).length,
-      0,
-    );
-
-    const faxEvent = event("evt-b1-fax-fail", "fax.queued", {
-      fax_id: "fax-b1-fail",
-      from: "+12028675300",
-      to: "+12127654300",
-    });
-    const faxFirst = await handleFaxWebhook(faxEvent, {
-      hooks: {
-        afterStore() {
-          throw new Error("simulated_fax_failure");
-        },
-      },
-    });
-    assert.equal(faxFirst.status, 500);
-    let rows = await sql("select status, payload from webhook_events where event_id = $1", ["evt-b1-fax-fail"]);
-    assert.equal(rows[0].status, "failed");
-    assert.equal(rows[0].payload.fax_id, "fax-b1-fail");
-    const faxRetry = await handleFaxWebhook(faxEvent);
-    assert.equal(faxRetry.ok, true);
-    rows = await sql("select status, payload, attempts from webhook_events where event_id = $1", ["evt-b1-fax-fail"]);
-    assert.equal(rows[0].status, "done");
-    assert.equal(rows[0].payload, null);
-    assert.equal(Number(rows[0].attempts), 2);
-
     const ignoredMessage = await handleMessagingWebhook(
       event("evt-b1-msg-ignored", "message.queued", { id: "msg-b1", to: [] }),
     );
@@ -148,7 +117,7 @@ test("fax and messaging webhooks drop ignored types and store payload only while
       },
     });
     assert.equal(messageFirst.status, 500);
-    rows = await sql("select status, payload from webhook_events where event_id = $1", ["evt-b1-msg-fail"]);
+    let rows = await sql("select status, payload from webhook_events where event_id = $1", ["evt-b1-msg-fail"]);
     assert.equal(rows[0].status, "failed");
     assert.equal(rows[0].payload.id, "msg-b1-fail");
     const messageRetry = await handleMessagingWebhook(messageEvent);

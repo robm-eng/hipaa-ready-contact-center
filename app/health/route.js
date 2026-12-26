@@ -37,10 +37,10 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-// Compares the copy's saved voice application with the copy manifest's
-// TELNYX_CONNECTION_ID (filled from golive/copy/voice-app.json) without
-// printing either id. An import replaces the settings record and brings the
-// old connectionId, so this turns false until Setup saves the copy voice app.
+// Compares the copy's saved voice application with TELNYX_CONNECTION_ID
+// without printing either id. An import replaces the settings record and
+// brings the old connectionId, so this turns false until Setup saves the
+// copy voice app.
 export function voiceAppCheck(env, storedConnectionId) {
   const expected = value(env, "TELNYX_CONNECTION_ID");
   const expectedKnown = Boolean(expected) && !/[<>]/.test(expected);
@@ -79,7 +79,7 @@ export async function copyVoiceAppHealth(env = process.env, { query = sql, timeo
 }
 
 // Public, names only: no values or secrets. Says which settings the hosted
-// site still needs so golive/copy-check.mjs can explain a test copy's state.
+// site still needs so a live check can explain a test copy's state.
 export function siteConfigHealth(env = process.env, { voiceApp = null } = {}) {
   const missing = [];
   const copy = copyOfLive(env);

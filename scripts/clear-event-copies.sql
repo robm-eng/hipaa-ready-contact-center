@@ -6,8 +6,7 @@
 -- optional and only returns freed file pages after the batches finish.
 --
 -- The handled event types below match HANDLED_VOICE_EVENTS in
--- lib/center/webhooks.mjs, HANDLED_FAX_EVENTS in lib/faxes.mjs and
--- HANDLED_MESSAGING_EVENTS in lib/messages.mjs.
+-- lib/center/webhooks.mjs and HANDLED_MESSAGING_EVENTS in lib/messages.mjs.
 -- Rows of any other type are never acted on by the site and are deleted.
 -- Failed/pending rows keep their text (payload) so they can be debugged; only
 -- finished (done/processed) rows have payload cleared.

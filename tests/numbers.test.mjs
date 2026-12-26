@@ -201,7 +201,7 @@ test("numbers routes never call a Telnyx porting API or any external network", a
     "api.telnyx.com",
   ];
   const offenders = [];
-  for (const dir of ["app/api/numbers", "components/NumberPorting.jsx", "lib/number-inventory.mjs"]) {
+  for (const dir of ["app/api/numbers", "lib/number-inventory.mjs"]) {
     const stat = await readFile(dir, "utf8").catch(() => null);
     const files = stat !== null ? [dir] : await walk(dir);
     for (const file of files) {

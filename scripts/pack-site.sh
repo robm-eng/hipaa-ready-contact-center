@@ -1,12 +1,11 @@
 #!/bin/bash
 # Packs the live site folder for Edge shipping from a clean tree:
-#   bash golive/pack-site.sh COMMIT DIR
-# The live site ships from the packed folder with ~/bin/telnyx-edge (0.5.1).
-# The relay ships from relay/ with 0.8.1. Never ships and never copies .env.
+#   bash scripts/pack-site.sh COMMIT DIR
+# Never ships and never copies .env.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
-  echo "usage: golive/pack-site.sh COMMIT DIR" >&2
+  echo "usage: scripts/pack-site.sh COMMIT DIR" >&2
   exit 2
 fi
 COMMIT=$1
@@ -30,19 +29,10 @@ esac
 if [ -e "$DIR" ] || [ -L "$DIR" ]; then
   fail "$DIR already exists"
 fi
-if [ "${PACK_COPY:-0}" = "1" ]; then
-  if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then
-    fail "tracked files are dirty (uncommitted changes); commit them first"
-  fi
-else
-  STATUS=$(git -C "$REPO" status --porcelain)
-  if [ -n "$STATUS" ]; then
-    OUTSIDE=$(printf '%s\n' "$STATUS" | grep -vE '^\?\? golive/' || true)
-    if [ -n "$OUTSIDE" ]; then
-      printf '%s\n' "$OUTSIDE" | head -5 >&2
-      fail "working tree is dirty or has untracked files outside golive/; commit or remove them first"
-    fi
-  fi
+STATUS=$(git -C "$REPO" status --porcelain)
+if [ -n "$STATUS" ]; then
+  printf '%s\n' "$STATUS" | head -5 >&2
+  fail "working tree is dirty or has untracked files; commit or remove them first"
 fi
 if ! git -C "$REPO" rev-parse --verify --quiet "$COMMIT^{commit}" >/dev/null; then
   fail "unknown commit $COMMIT"
@@ -89,7 +79,7 @@ if [ -n "$MANIFEST" ]; then
   cp "$MANIFEST" "$DIR/func.toml"
 fi
 cd "$DIR"
-rm -rf tests tools test-caller relay/tests relay/scripts .opencode docs golive build node_modules .build
+rm -rf tests tools test-caller relay/tests relay/scripts .opencode docs build node_modules .build
 rm -f relay/telnyx.toml
 rm -f ./*.md
 

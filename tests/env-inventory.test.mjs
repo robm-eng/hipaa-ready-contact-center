@@ -79,7 +79,6 @@ const INVENTORY = {
     kind: "center_setting",
     detail: "Center settings record connectionId; env is local fallback",
   },
-  TELNYX_FAX_APPLICATION_ID: { scope: "actor", kind: "site", detail: "org secret for the parked fax surface only" },
   TELNYX_FROM_NUMBER: { scope: "actor",
     kind: "center_setting",
     detail: "Center settings record fromNumber; env is local fallback",

@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PACK_SCRIPT = path.join(REPO_ROOT, "golive", "pack-site.sh");
+const PACK_SCRIPT = path.join(REPO_ROOT, "scripts", "pack-site.sh");
 
 function git(root, args) {
   const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
@@ -59,7 +59,6 @@ function makeFixture(t, { funcId = "00000000-0000-4000-8000-000000000001" } = {}
     "relay/tests/r.test.mjs",
     "relay/scripts/s.sh",
     "relay/telnyx.toml",
-    "golive/copy/prepare.mjs",
     "docs/guide.md",
     ".build/PROGRESS.md",
     ".build/state.txt",
@@ -128,7 +127,6 @@ test("pack-site.sh keeps relay/src and leaves out the removed parts, node_module
     "relay/tests/r.test.mjs",
     "relay/scripts/s.sh",
     "relay/telnyx.toml",
-    "golive/copy/prepare.mjs",
     "docs/guide.md",
     ".build/PROGRESS.md",
     ".build/state.txt",
@@ -145,7 +143,6 @@ test("pack-site.sh keeps relay/src and leaves out the removed parts, node_module
     assert.equal(rel.startsWith("test-caller/"), false, rel);
     assert.equal(rel.startsWith("relay/tests/"), false, rel);
     assert.equal(rel.startsWith("relay/scripts/"), false, rel);
-    assert.equal(rel.startsWith("golive/"), false, rel);
     assert.equal(rel.startsWith("docs/"), false, rel);
     assert.equal(rel.startsWith(".build/"), false, rel);
     assert.equal(rel.startsWith(".opencode/"), false, rel);
@@ -211,62 +208,14 @@ test("pack-site.sh refuses an existing DIR, a dirty tree, a wrong func_id, and .
   }
 });
 
-test("golive/copy/voice-app.json is git-ignored so setup-copy's file does not dirty the tree", () => {
-  const result = spawnSync(
-    "git",
-    ["-C", REPO_ROOT, "check-ignore", "--no-index", "-q", "golive/copy/voice-app.json"],
-    { encoding: "utf8" },
-  );
-  assert.equal(result.status, 0, "golive/copy/voice-app.json must be ignored");
-});
-
-test("live pack refuses an untracked file outside golive/ but allows one inside golive/", (t) => {
+test("live pack refuses an untracked file", (t) => {
   installFakeNpm(t);
-
-  {
-    const root = makeFixture(t);
-    const dest = path.join(root, "..", `packsite-untracked-outside-${process.pid}-${Date.now()}`);
-    t.after(() => rmSync(dest, { recursive: true, force: true }));
-    writeFileSync(path.join(root, "stray.txt"), "not committed\n");
-    const result = runPack(root, dest);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /untracked/i);
-    assert.equal(existsSync(dest), false);
-  }
-
-  {
-    const root = makeFixture(t);
-    const dest = path.join(root, "..", `packsite-untracked-inside-${process.pid}-${Date.now()}`);
-    t.after(() => rmSync(dest, { recursive: true, force: true }));
-    writeFileSync(path.join(root, "golive", "notes.txt"), "local note\n");
-    const result = runPack(root, dest);
-    assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.equal(existsSync(path.join(dest, "server.mjs")), true);
-  }
-});
-
-test("copy pack ignores untracked files but still refuses tracked changes", (t) => {
-  installFakeNpm(t);
-
-  {
-    const root = makeFixture(t);
-    const dest = path.join(root, "..", `packsite-copy-untracked-${process.pid}-${Date.now()}`);
-    t.after(() => rmSync(dest, { recursive: true, force: true }));
-    writeFileSync(path.join(root, "stray.txt"), "not committed\n");
-    writeFileSync(path.join(root, "golive", "notes.txt"), "local note\n");
-    const result = runPack(root, dest, { copy: true });
-    assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.equal(existsSync(path.join(dest, "server.mjs")), true);
-  }
-
-  {
-    const root = makeFixture(t);
-    const dest = path.join(root, "..", `packsite-copy-dirty-${process.pid}-${Date.now()}`);
-    t.after(() => rmSync(dest, { recursive: true, force: true }));
-    writeFileSync(path.join(root, "server.mjs"), "// changed\n");
-    const result = runPack(root, dest, { copy: true });
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /dirty|changed/i);
-    assert.equal(existsSync(dest), false);
-  }
+  const root = makeFixture(t);
+  const dest = path.join(root, "..", `packsite-untracked-${process.pid}-${Date.now()}`);
+  t.after(() => rmSync(dest, { recursive: true, force: true }));
+  writeFileSync(path.join(root, "stray.txt"), "not committed\n");
+  const result = runPack(root, dest);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /untracked|dirty/i);
+  assert.equal(existsSync(dest), false);
 });

@@ -71,11 +71,11 @@ npm run dev
 Open <http://127.0.0.1:3000>. Practice mode uses made-up people, reserved 555 numbers, and no real calls.
 
 ```bash
+npm run verify        # full suite, sign-in suite, switches-off suite, relay tests, typecheck, and production build
 npm test              # full deterministic suite, Telnyx secrets unset
 npm run test:signin   # same suite with person sign-in on
 npm run test:off      # release switches off
 npm run build
-(cd relay && npm test && npm run typecheck)
 ```
 
 Never commit `.env`. Never put real patient data in this app until your organization has completed the legal, contractual, and hosting work in the HIPAA section.
@@ -121,7 +121,6 @@ Copy values from `.env.example`. Secrets stay on the server.
 | `CC_FEATURE_ONBOARDING` | Onboarding and configuration checks. Off by default. |
 | `CC_RECORDING_BUCKET` / `CC_RECORDING_REGION` / `CC_RECORDING_ENDPOINT` | Object storage for recordings. |
 | `CC_SWARM_ROOT` | Optional swarm runtime directory. Defaults to `~/.cc-swarm`. |
-| `NEXT_PUBLIC_EVAL_EXTRAS` | Build-time flag for parked evaluation tabs. Leave unset for the product workspace. |
 
 Sample manifests in `func.toml` and `relay/telnyx.toml` use placeholder function ids, database ids, bucket names, and `example.com` addresses. Replace every placeholder before a real deploy.
 
@@ -141,9 +140,8 @@ Live Telnyx events need a publicly reachable HTTPS URL. Event handlers verify th
 The sample layout ships two Edge functions: the Next.js console (`func.toml`) and the audio relay (`relay/telnyx.toml`). Both share one SQLDB database.
 
 ```bash
-npm test
-npm run build
-# pack and ship with the Telnyx Edge CLI after you replace placeholder ids
+npm run verify
+# pack with scripts/pack-site.sh and scripts/pack-relay.sh, then ship with the Telnyx Edge CLI after you replace placeholder ids
 ```
 
 `npm run build` writes a standalone server under `build/standalone`. Store secrets in the host secret store. Do not put them in git.
@@ -226,10 +224,13 @@ Authenticated playback, retention purge, and pause/resume exist in the app. They
 | `relay/` | Audio relay, mixer, StatefulActor entry |
 | `public/softphone/` | Browser capture and playback worklets |
 | `migrations/` | SQLite / SQLDB schema |
+| `scripts/` | Pack, live-check, and build helpers |
 | `tests/` | Deterministic tests |
+| `tools/fake-telnyx/` | Local fake Telnyx for tests |
 | `docs/INSTALL.md` | Phone-system installer checks |
 | `docs/COMPLIANCE_GAPS.md` | Confirmed controls, missing controls, and questions for Telnyx and legal |
 | `docs/INTERNAL_WALKTHROUGH.md` | Engineering walkthrough of methods and tradeoffs |
+| `docs/CALL-MAP.md` | Hosted actor call order |
 | `test-caller/` | Optional fictional AI test caller. Artifacts stay gitignored. |
 
 ## License and data

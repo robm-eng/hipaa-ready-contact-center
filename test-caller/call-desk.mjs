@@ -35,7 +35,7 @@ async function main() {
   console.log(`Caller number: ${placed.from}`);
   console.log(`Destination number: ${placed.to}`);
   console.log(`Call accepted by Telnyx: ${placed.callControlId || "requested"}`);
-  console.log("This does not yet mean the staff phone is ringing. Answer on the configured external phone if it rings.");
+  console.log("This does not yet mean a browser tab is ringing. Answer in the signed-in workspace if it rings.");
 }
 
 main().catch((error) => {

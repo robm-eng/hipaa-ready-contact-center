@@ -66,7 +66,6 @@ test("site fills only site-known config values on state and press replies", asyn
   // must still come from the Center actor (live) and stored settings.
   delete process.env.TELNYX_API_KEY;
   process.env.TELNYX_PUBLIC_KEY = "site-public-key";
-  process.env.TELNYX_FAX_APPLICATION_ID = "site-fax-app";
   process.env.TELNYX_MESSAGING_PROFILE_ID = "site-messaging-profile";
   process.env.TELNYX_CONNECTION_ID = "site-env-connection-must-not-win";
   process.env.TELNYX_FROM_NUMBER = "+15550009999";
@@ -94,10 +93,6 @@ test("site fills only site-known config values on state and press replies", asyn
   assert.equal(state.snapshot.settings.connectionId, "stored_conn");
   assert.equal(state.snapshot.settings.fromNumber, "+15550001111");
   assert.equal(state.signatureEnforced, true, "site public key fills signatureEnforced");
-  assert.equal(state.faxSetup.live, true);
-  assert.equal(state.faxSetup.applicationIdConfigured, true);
-  assert.equal(state.faxSetup.fromNumberConfigured, true);
-  assert.equal(state.faxSetup.warning, null);
   assert.equal(state.messagingSetup.live, true);
   assert.equal(state.messagingSetup.profileConfigured, true);
   assert.equal(state.messagingSetup.fromNumberConfigured, true);
@@ -105,7 +100,6 @@ test("site fills only site-known config values on state and press replies", asyn
 
   const light = await app.ask("state", { viewer: { role: "admin" }, light: true });
   assert.equal(light.signatureEnforced, true);
-  assert.equal(light.faxSetup.applicationIdConfigured, true);
   assert.equal(light.messagingSetup.profileConfigured, true);
 
   const scoped = await app.ask("state", {
@@ -113,13 +107,12 @@ test("site fills only site-known config values on state and press replies", asyn
   });
   assert.equal(scoped.signatureEnforced, true);
   assert.equal(scoped.snapshot.settings.connectionId, undefined);
-  assert.equal(scoped.faxSetup.fromNumberConfigured, true);
   assert.equal(scoped.messagingSetup.fromNumberConfigured, true);
 
   delete process.env.TELNYX_PUBLIC_KEY;
   const noSignature = await app.ask("state", { viewer: { role: "admin" } });
   assert.equal(noSignature.signatureEnforced, false, "site public key absent is false");
-  assert.equal(noSignature.faxSetup.applicationIdConfigured, true, "other site values stay");
+  assert.equal(noSignature.messagingSetup.profileConfigured, true, "other site values stay");
 
   process.env.TELNYX_PUBLIC_KEY = "site-public-key";
   const pressed = await app.press({
@@ -129,6 +122,5 @@ test("site fills only site-known config values on state and press replies", asyn
   });
   assert.equal(pressed.ok, true, JSON.stringify(pressed));
   assert.equal(pressed.state.signatureEnforced, true);
-  assert.equal(pressed.state.faxSetup.applicationIdConfigured, true);
   assert.equal(pressed.state.messagingSetup.profileConfigured, true);
 });

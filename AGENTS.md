@@ -1,76 +1,56 @@
-# Contact Center Swarm Operating Rules
+# Contact Center contributor rules
 
-This repository is the Telnyx-native contact center. The authoritative master specification is `/path/to/OPENCODE_SWARM_PROMPT.md`. Read it before doing substantial work. If anything here conflicts with it, the swarm prompt wins.
+This repository is a public Telnyx Voice API contact-center template. Staff take calls in the browser. Call audio uses Voice API media streaming and a StatefulActor audio relay. It is not a compliance certification.
 
 ## Ground truth
 
-- Authoritative repo: `/path/to/contact-center`. Swarm integration branch: `swarm/integration`.
-- Framework: Next.js 16 App Router (JS/JSX), React 19, Tailwind 4, `node:sqlite` locally, Telnyx Edge SQLDB when hosted. No TypeScript. Read `node_modules/next/dist/docs/` before using Next APIs.
-- Keep server logic in `lib/`, API routes in `app/api/`, UI in `components/`, SQL in `migrations/`, tests in `tests/`, and swarm controller code in `tools/swarm/`.
-- Old phase instructions and the retired Test Desk / `sip.js` build plan are archived under `docs/archive/stale-instructions/`. Do not follow them.
+- Framework: Next.js 16 App Router (JS/JSX), React 19, Tailwind 4, `node:sqlite` locally, Telnyx Edge SQLDB when hosted. No TypeScript in the console. No Postgres. Read `node_modules/next/dist/docs/` before using Next APIs.
+- Keep server logic in `lib/`, routes in `app/api/`, UI in `components/`, SQL in `migrations/`, tests in `tests/`, the audio relay in `relay/`, and pack/live-check scripts in `scripts/`.
+- Practice mode needs no Telnyx secrets. Use fictional people and reserved 555 numbers only.
 
 ## Audio architecture — do not change it
 
-The browser is a control screen only. Call audio runs caller -> Telnyx Voice API -> the agent's **external phone or SIP endpoint** (TLS + SRTP on SIP legs). Live calls are joined through a Telnyx conference.
+Live call audio runs:
 
-Never add WebRTC, `@telnyx/webrtc`, `@telnyx/rtc-sipjs`, `sip.js`, `getUserMedia`, `RTCPeerConnection`, browser call audio, or a self-hosted media server. Keep `tests/no-webrtc.test.mjs` passing and never weaken it.
+1. The caller reaches a Telnyx number attached to a Call Control application.
+2. The console answers or queues the call and asks Telnyx to stream bidirectional PCMU audio.
+3. The StatefulActor audio relay mixes those frames and forwards them to the staff browser over WebSocket.
+4. The browser captures the microphone with `getUserMedia`, encodes 20 ms PCMU frames, and plays received frames through an AudioWorklet.
 
-The only allowed browser sound is the incoming-call ringer: a plain `<audio>` element playing a small local alert sound. It is not call audio, never asks for the microphone, and must not use `AudioContext`.
+Never add WebRTC, `@telnyx/webrtc`, `@telnyx/rtc-sipjs`, `sip.js`, `RTCPeerConnection`, a WebRTC calling client, staff phone numbers as the audio path, or a self-hosted media server. Keep `tests/no-webrtc.test.mjs` passing and never weaken it.
 
-## Full product scope
+The incoming-call ringer is a separate local `<audio>` alert. It is not call audio.
 
-The owner chose the full product. Build each Phase 3 feature behind a server-side flag that is off by default, with backend, UI, permissions, tests, and failure handling. No placeholder buttons.
+## Product scope
 
-1. Recording with encrypted storage, authenticated playback, retention/deletion, pause/resume, consent announcement.
-2. AI assistants and AI-to-human handoff with context.
-3. Visual IVR builder: draft, validate, simulate, publish, roll back.
-4. Supervisor listening, coaching and joining, multi-party conferencing.
-5. Unified messaging in the agent workspace, reusing SMS code.
-6. Web chat and email channels (PHI disabled; flag for written Telnyx confirmation).
-7. Customer profile with full interaction history.
-8. Reporting: service level, abandon rate, handle time, occupancy, export.
-9. Onboarding and deployment guide with configuration checks.
+Keep the core voice contact center working:
 
-Incoming calls must ring loudly and visibly on every page as specified in section 6 of the swarm prompt: looping local alert sound, Answer/Decline banner, flashing title, per-agent volume/mute/ringtone, Enable ringer prompt, Test ring, single-tab ringing, fast delivery, and a stop on every end condition.
+- IVR and queues
+- Voice API media streaming and the audio relay
+- Incoming answer, hold, mute, keypad, hang up
+- Blind queue transfers (`send_straight` to lines)
+- Warm transfers (`talk_first` / `bring_in`)
+- Busy-line hold music
+- Call recording
+- History and reports
+- Per-person auth and capability-based access
+- Supervision refusal unless `CC_SUPERVISION` is exactly `1`
+
+Access checks use permissions, never role names.
+
+Staff-facing screens use plain words. Do not put plumbing terms such as API, webhook, key, token, or actor on those screens.
 
 ## Hard safety rules
 
 1. Do not push, deploy, merge to `main`, force-push, or run `telnyx-edge ship` unless the owner explicitly approves it.
-2. No live calls, SMS, or faxes, and no Telnyx writes, until the owner opens the live-test gate at `cc-swarm/live-test.json`. Enforce it in code. Only a dedicated GET-only inventory runner may touch the Telnyx key before then, and never an LLM worker.
-3. Never print, log, commit, or read `.env` into model context. Workers run with Telnyx environment variables removed. Never write secrets or real patient data into source, logs, docs, or UI.
-4. Synthetic/fictional data only. Never call the app HIPAA-compliant. Never claim the Telnyx BAA covers this application, a computer, a SIP softphone, a mobile OS, or a carrier hop.
-5. Do not stop/restart the running OpenCode service or touch other apps' ports. `3000` and `3010` are in use; leave `3011`, `3014`, and `3027` alone. New servers use `3100`–`3199`.
-6. Do not delete or weaken a test to make it pass. If a test asserts wrong behavior, replace it with a correct one and record why.
-7. Use only `litellm/*` models for swarm agents. No OpenAI, Codex, Moonshot direct, xAI, or metered Telnyx AI. No other agent frameworks or orchestration services.
-8. Do not modify anything the swarm cannot prove it owns, and do not build on or delete `/path/to/contact-center-codex`.
-9. Disable `telnyx` and `openclaw` MCP servers for all swarm agents through project config and permissions. Workers must never hold the Telnyx key.
+2. Never print, log, commit, or read `.env` into model context. Never write secrets or real customer data into source, logs, docs, or UI.
+3. Synthetic/fictional data only. Never call the app HIPAA-compliant. Never claim a vendor BAA covers this application, a computer, a browser, or a carrier hop.
+4. Do not delete or weaken a test to make it pass. If a test asserts wrong behavior, replace it with a correct one and record why.
+5. Supervision stays refused unless `CC_SUPERVISION=1`. Do not loosen that guard.
 
-## Healthcare constraints
+## Verification
 
-- Telnyx WebRTC, video, WhatsApp, and non-U.S. messaging are excluded from BAA coverage. U.S. voice, SIP, fax, and phone numbers are eligible when configured as the Telnyx HIPAA guide requires. Calls are not encrypted end-to-end by default; use TLS and SRTP on SIP legs. Ordinary phone legs cross other carriers.
-- AI and transcription only through engines Telnyx hosts itself. Set assistant `data_retention` off unless stored transcripts are needed. Keep PHI out of prompts, names, tags, logs, error messages, caller-ID name, connection names, and number labels.
-- Recordings require encrypted storage, authenticated URLs, and managed retention. Never stream call media to third parties.
-- Telnyx compute services are not covered without a signed addendum, so the hosted app stays on fictional data only.
-- Email and chat have healthcare requirements in the guide but eligibility is not confirmed; build them with PHI disabled and flag for written Telnyx confirmation.
-- Maintain `docs/COMPLIANCE_GAPS.md` with confirmed controls, missing controls, possibly ineligible services, and questions for Telnyx and legal.
-
-## Swarm controller and workflow
-
-- Controller/CLI/tests live in `tools/swarm/` on `swarm/integration`.
-- Runtime state lives outside the repo at `/path/to/cc-swarm/` (`swarm.db` SQLite WAL, `logs/`, `evidence/`, `reports/`, `worktrees/`).
-- One git worktree and branch per writing task, each with its own port (3100–3199) and `CC_LOCAL_DB_PATH`; no `.env` in task worktrees.
-- 3 concurrent workers by default, at most 2 writing code. File/resource locks, hot-file exclusivity for `lib/call-engine.mjs` and `lib/runtime.mjs`, lease heartbeats, expiry/recovery, 3-attempt limit, and a circuit breaker are enforced by deterministic code — not an LLM.
-- The six agents are `cc-orchestrator`, `cc-backend`, `cc-frontend`, `cc-reviewer`, `cc-qa`, and `cc-scout`. A task's reviewer must run on a different model than its author. Authors never mark their own tasks done; the controller does from evidence.
-- CLI: `node tools/swarm/cli.mjs <start|stop|pause|resume|status|tasks|agents|audit|coverage|reconcile|report|costs|readiness>`. Dashboard: read-only `127.0.0.1:3199`. Report: `cc-swarm/reports/latest.md`.
-
-## Verification and done
-
-- A task is done only when its failing test now passes, the full suite and build pass, the real journey works, failure paths are tested, a different model reviewed it, test resources are cleaned up, and evidence is stored against the commit.
-- Run `env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY npm test` and `npm run build` before reporting a phase complete. Demo mode must work with no Telnyx secrets.
-- Generate the coverage inventory from code/config, never by hand, with a row per number and per agent phone. Statuses: `NOT_TESTED RUNNING PASSED FAILED PARTIAL BLOCKED STALE NOT_APPLICABLE AWAITING_HUMAN_VERIFICATION`.
-- Keep readiness stages separate: Development -> Automated tests passed -> AI-assisted passed -> Cleanup verified -> Production-equivalent passed -> Awaiting human -> Human accepted -> Demo ready -> Deployment ready. The controller calculates readiness from evidence.
-- Check every UI screen at 1280x720, 1366x768, 1440x900, and 1920x1080 with real journeys in light and dark themes, and actually look at the screenshots (vision review). Automated axe scans alone are not enough. Accessibility target: WCAG 2.2 AA.
-- Report to the owner in plain language: what works now, what is broken, what was never tested, and what only they can do. Ask only for owner-only items: live-test approval, real staff phone numbers, push/deploy approval, human audio/ringer checklist, and compliance/legal answers.
+Run `npm run verify` before reporting work complete. That command runs the full test suite, sign-in and switches-off suites, relay tests, relay typecheck, and the production build. Demo mode must work with no Telnyx secrets.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

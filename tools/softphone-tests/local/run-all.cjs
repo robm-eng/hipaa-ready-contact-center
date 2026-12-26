@@ -135,7 +135,7 @@ function runBuild(appDir) {
   console.log("Production build ready.");
 }
 
-// Same switches and rules as golive/copy/prepare.mjs: off unless exactly
+// Copy-mode switches and rules: off unless exactly
 // COPY_TRANSFERS=1 or COPY_BUSY_LINES=1; anything else is refused.
 function copySwitchValues(env = process.env) {
   const read = (name) => {

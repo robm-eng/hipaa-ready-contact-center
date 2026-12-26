@@ -4,7 +4,7 @@ export const PAGE_VERSION_HEADER = "x-cc-page-version";
 export const SCRIPT_MARKER_PREFIX = "cc-page-version:";
 
 export const VERSION_WAY_BACK =
-  "Rebuild and ship the site with golive/pack-site.sh <commit> <folder> (it writes build-version.txt and embeds that one version in the page and the server), or remove build-version.txt and leave CC_BUILD_VERSION unset so both sides use dev; then reload the page.";
+  "Rebuild and ship the site with scripts/pack-site.sh <commit> <folder> (it writes build-version.txt and embeds that one version in the page and the server), or remove build-version.txt and leave CC_BUILD_VERSION unset so both sides use dev; then reload the page.";
 
 export function pageVersionFromHtml(html) {
   if (typeof html !== "string") return null;

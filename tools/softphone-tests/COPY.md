@@ -22,15 +22,15 @@ Hard limits: 30 calls, $12, 4 at once, 5 min/call, counted across all runs in
 
 Shell setup (keep `TELNYX_API_KEY` in the environment only — never read `.env` into these tools):
 `export COPY_TEST=1`, `export TELNYX_API_KEY=...`, optionally
-`SOFTPHONE_COPY_CALLER_ASSISTANT_ID` (or `SOFTPHONE_CALLER_ASSISTANT_ID`), `SOFTPHONE_COPY_APP_ID`
-(or `golive/copy/voice-app.json`), and `SOFTPHONE_COPY_RELAY_SECRET_FILE` (default
+`SOFTPHONE_COPY_CALLER_ASSISTANT_ID` (or `SOFTPHONE_CALLER_ASSISTANT_ID`), `SOFTPHONE_COPY_APP_ID`,
+and `SOFTPHONE_COPY_RELAY_SECRET_FILE` (default
 `SOFTPHONE_RELAY_SECRET_FILE`, then `~/.config/cc-swarm/softphone-relay-secret`).
 
 ## Commands in order
 
-1. Read-only preflight (no calls):
-   `node golive/copy-check.mjs --site https://contact-center-staging.example.com --relay https://audio-relay-staging.example.com`
-   Prints health of the copy site and relay plus what is missing, busy, or quiet (`--json` for JSON).
+1. Read-only live check (no calls):
+   `node scripts/check-live.mjs --after site`
+   Prints site and relay health, readiness, and the sign-in gate. It does not place calls.
 2. Create copy logins once: `COPY_TEST=1 node tools/softphone-tests/live/copy-people.cjs`
    First run prints `Created first admin and 4 staff logins on the copy site.`, `Saved: ... (mode 600)`,
    `Logins: maya=..., luis=..., priya=..., owen=...`. Second run prints

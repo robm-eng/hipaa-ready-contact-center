@@ -1,6 +1,6 @@
 # Internal engineering walkthrough
 
-This note is for an internal write-up. It describes how the contact center works, what changed on this branch, how it was tested, and what to simplify next. It is not a compliance certification.
+This note is for an internal write-up. It describes how the contact center works, what changed on this branch, how it was tested, and how the public template was simplified. It is not a compliance certification.
 
 ## 1. Voice API media streaming and WebRTC
 
@@ -84,7 +84,7 @@ Left unchanged on purpose:
 - `useDesk.js` still schedules a background refresh after `desk.post`. `tests/fix-speed.test.mjs` requires that refresh.
 - `migrations/` stays. Those files are SQLite / SQLDB schema, not Postgres.
 
-No live latency numbers are claimed here. Answer-time evidence files in `golive/evidence/` are local harness measurements, not a new live-call study.
+No live latency numbers are claimed here. Earlier answer-time harness measurements were local only, not a live-call study.
 
 ## 5. Testing methodology
 
@@ -93,13 +93,11 @@ Automated tests only were run for this branch. They use fake Telnyx servers, in-
 Useful commands:
 
 ```bash
-env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY npm test
-npm run test:signin
-npm run test:off
-(cd relay && npm test && npm run typecheck)
-npm run build
+npm run verify
 node --test tests/blind-queue-transfer.test.mjs tests/plain-words.test.mjs tests/supervision-switch.test.mjs tests/no-webrtc.test.mjs
 ```
+
+`npm run verify` runs the full suite, the sign-in suite, the switches-off suite, relay tests, relay typecheck, and the production build.
 
 What those tests prove:
 
@@ -122,7 +120,7 @@ Linux CI notes:
 
 - Timeout handles stay referenced under `node --test` so Node 22 does not cancel a file while a hung read is still pending. Production still unrefs those timers.
 - Softphone cleanup tests that place a fake inbound call still need the local fake Telnyx speech tools. `ffmpeg` is present on this image; macOS `say` is not.
-- `pack-old-relay.sh` resolves esbuild from `ESBUILD`, `PATH`, or `node_modules`.
+- Pack scripts live in `scripts/pack-site.sh` and `scripts/pack-relay.sh`. The live check is `scripts/check-live.mjs`.
 
 ## 6. Configurable identifiers
 
@@ -135,17 +133,16 @@ Deployment-specific names, numbers, function ids, database ids, bucket names, an
 - Placeholder ids and `example.com` hosts in manifests.
 
 
-## 7. Repository simplification recommendations
+## 7. Repository simplification
 
-Do these next; they were not required to land the transfer fix.
+This tree is the simplified public template:
 
-1. **Rewrite `AGENTS.md` audio rules.** The file still says the browser is a control screen only and forbids `getUserMedia`. The product now uses browser microphone audio through Voice API media streaming. Keep the WebRTC ban; update the rest so contributors do not “fix” the softphone back to staff phones.
-2. **Refresh leftover docs.** `docs/agent-phone-behaviors.md` and `docs/parity-matrix.md` still describe the older external-phone evaluation. Point them at the current browser audio path or archive them.
-3. **Collapse release tooling.** `golive/`, `scripts/changeover*.mjs`, and `tools/softphone-tests/` overlap. Keep one pack script, one live-check script, and one local fake Telnyx. Move historical runbooks out of the public tree.
-4. **Split parked evaluation surfaces.** Fax, clinician console, and patient texts sit behind `NEXT_PUBLIC_EVAL_EXTRAS`. Move them to `extras/` or delete them from the public template if the product is voice-only.
-5. **Rename leftover local defaults.** After this branch the SQLite file is `.data/cc.sqlite`, and swarm runtime defaults to `~/.cc-swarm`.
-6. **One test entrypoint.** `npm test`, `test:signin`, `test:off`, `relay` tests, and `golive/*.test.mjs` are easy to miss. A single `npm run verify` script would run suite, relay typecheck, and build.
-7. **Keep pack tools portable.** `golive/pack-old-relay.sh` now looks for esbuild on `PATH` and in `node_modules`. Keep that lookup when the pack scripts are collapsed.
-8. **Keep Node 22 timer tests honest.** Timeout handles stay referenced under the test runner and unref in production.
+1. **`AGENTS.md` matches the current audio path.** Browser microphone capture with `getUserMedia` and AudioWorklet playback is required. WebRTC stays banned.
+2. **Stale external-phone docs are gone.** `docs/agent-phone-behaviors.md` and `docs/parity-matrix.md` described the older evaluation and were removed.
+3. **Release tooling is collapsed.** Pack scripts are `scripts/pack-site.sh` and `scripts/pack-relay.sh`. The live check is `scripts/check-live.mjs`. The local fake Telnyx stays in `tools/fake-telnyx/`. Historical `golive/` runbooks are out of the public tree. Changeover helpers remain in `scripts/` because migration tests still use them.
+4. **Parked non-voice surfaces are removed.** Fax, clinician console, and patient-text screens, routes, helpers, and tests are gone. Unified messaging remains behind its off-by-default feature flag.
+5. **Local defaults stay current.** Practice SQLite is `.data/cc.sqlite`. Swarm runtime defaults to `~/.cc-swarm`.
+6. **One test entrypoint.** `npm run verify` runs suite, relay typecheck, and build.
+7. **Node 22 timer tests stay honest.** Timeout handles stay referenced under the test runner and unref in production.
 
-Keep `lib/call-engine.mjs` and `lib/runtime.mjs` as hot files if a multi-agent workflow continues. Do not add Postgres. Do not add a WebRTC calling client.
+Keep `lib/call-engine.mjs` as a hot file if a multi-agent workflow continues. Do not add Postgres. Do not add a WebRTC calling client.

@@ -73,7 +73,7 @@ test("playbackStop posts the playback_stop action for the customer leg", async (
   assert.deepEqual(calls[0].body, {});
 });
 
-test("fax and messaging clients post to the Telnyx v2 endpoints", async () => {
+test("messaging client posts to the Telnyx v2 messages endpoint", async () => {
   const calls = [];
   const client = createTelnyxClient({
     env: { TELNYX_API_KEY: "test-key" },
@@ -82,12 +82,9 @@ test("fax and messaging clients post to the Telnyx v2 endpoints", async () => {
       return new Response(JSON.stringify({ data: { ok: true } }), { status: 200 });
     },
   });
-  await client.sendFax({ connection_id: "fax-app-1", from: "+14155550190", to: "+14155550175", media_url: "https://example.invalid/a.pdf" });
   await client.sendMessage({ from: "+14155550191", to: "+14155550181", text: "sample" });
-  assert.equal(calls[0].url, "https://api.telnyx.com/v2/faxes");
-  assert.equal(calls[0].body.connection_id, "fax-app-1");
-  assert.equal(calls[1].url, "https://api.telnyx.com/v2/messages");
-  assert.equal(calls[1].body.text, "sample");
+  assert.equal(calls[0].url, "https://api.telnyx.com/v2/messages");
+  assert.equal(calls[0].body.text, "sample");
 });
 
 test("live gather and conference actions post to the Telnyx v2 endpoints", async () => {
@@ -125,10 +122,10 @@ test("live gather and conference actions post to the Telnyx v2 endpoints", async
   assert.equal(calls[4].url, "https://api.telnyx.com/v2/conferences/conf-1/actions/mute");
 });
 
-test("fax media download refuses non-Telnyx hosts", async () => {
+test("media download refuses non-Telnyx hosts", async () => {
   const client = createTelnyxClient({
     env: { TELNYX_API_KEY: "test-key" },
     fetchImpl: async () => new Response("nope", { status: 200 }),
   });
-  await assert.rejects(() => client.downloadMedia("https://evil.example/fax.pdf"));
+  await assert.rejects(() => client.downloadMedia("https://evil.example/recording.mp3"));
 });

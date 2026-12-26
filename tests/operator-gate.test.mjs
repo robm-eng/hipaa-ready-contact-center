@@ -138,7 +138,7 @@ test("operator gate requires login on hosted hosts and admits a valid session", 
 
 test("operator gate keeps only health and Telnyx webhook POSTs reachable without login", () => {
   assert.equal(isWebhookPath("/api/telnyx/voice/webhook"), true);
-  assert.equal(isWebhookPath("/api/telnyx/fax/webhook"), true);
+  assert.equal(isWebhookPath("/api/telnyx/fax/webhook"), false);
   assert.equal(isWebhookPath("/api/telnyx/messaging/webhook"), true);
   assert.equal(isWebhookPath("/api/telnyx/setup"), false);
   assert.equal(isWebhookPath("/api/softphone/relay-events"), true);

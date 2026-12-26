@@ -57,11 +57,14 @@ test("Phase 0: stale instructions are removed and current AGENTS.md matches work
   }
 
   const agents = await readFile("AGENTS.md", "utf8");
-  assert.match(agents, /external phone or SIP endpoint/);
+  assert.match(agents, /Voice API media streaming/);
+  assert.match(agents, /getUserMedia/);
+  assert.match(agents, /AudioWorklet/);
   assert.match(agents, /Never add WebRTC/);
   assert.match(agents, /incoming-call ringer/);
-  assert.match(agents, /live-test\.json/);
   assert.match(agents, /Never call the app HIPAA-compliant/);
+  assert.doesNotMatch(agents, /browser is a control screen only/);
+  assert.doesNotMatch(agents, /Never add[^\n]*getUserMedia/);
   assert.doesNotMatch(agents, /register SIP\.js to Telnyx SIP with TLS and SRTP/);
 });
 

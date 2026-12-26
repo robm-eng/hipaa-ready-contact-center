@@ -53,7 +53,6 @@ async function resetTables() {
     "message_threads",
     "messages",
     "patient_records",
-    "referral_faxes",
   ]) {
     await sql(`delete from ${table}`).catch(() => {});
   }

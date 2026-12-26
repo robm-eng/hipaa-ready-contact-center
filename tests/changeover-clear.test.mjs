@@ -25,7 +25,6 @@ const RELEASE = { CC_PERSON_LOGIN: "1", CC_TRANSFERS: "0", CC_BUSY_LINES: "0" };
 const ALL_MIGRATIONS = [
   "001_init.sql",
   "002_telnyx_settings.sql",
-  "002b_fax_outbound.sql",
   "003_messages.sql",
   "004_patient_messages.sql",
   "005_numbers.sql",

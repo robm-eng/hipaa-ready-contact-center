@@ -24,7 +24,7 @@ echo "$artifacts"
 
 Set `WORKSPACE_ORIGIN` to the chosen port's origin (defaults to `http://127.0.0.1:3105`; override it for another port in 3100–3199).
 
-The suite checks for demo mode and refuses browser requests to other origins and legacy phone APIs. It mutates local sample calls and callbacks. Stop the dedicated server to discard the in-memory database. Run the suite once per fresh instance. To inspect the gated evaluation screens, repeat only views.cjs with NEXT_PUBLIC_EVAL_EXTRAS=1 on a separate fresh start.
+The suite checks for demo mode and refuses browser requests to other origins and legacy phone APIs. It mutates local sample calls and callbacks. Stop the dedicated server to discard the in-memory database. Run the suite once per fresh instance.
 
 `reports.cjs` needs its own demo server with person login, a local SQLite file filled by `CC_LOCAL_DB_PATH=.data/reports-demo.sqlite node scripts/reports-demo.mjs`, and three accounts: admin, supervisor `maya` with staff id `agt_maya` (the script defaults to `maya`/`maya-password-1`), and agent `agent` (`agent`/`agent-password-1`). Create them with `/api/auth/first-admin`, `/api/people`, `/api/auth/sign-in` and `/api/auth/change-password` while the server runs with `CC_PERSON_LOGIN=1`. Run it from the repository root with `WORKSPACE_ORIGIN`, `NODE_PATH` and `CHROMIUM_PATH` set (for example `node "$suite/reports.cjs"`). It checks every 30-day summary button, paging, open call, back scroll, quick period presses, an incoming call answered while a list is open, and the agent 403s; it places one fictional test call and cleans it up.
 

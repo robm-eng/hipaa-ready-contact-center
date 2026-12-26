@@ -1,39 +1,36 @@
-// The live database was built by aa60d6d, where the recording migration was
-// named 013_recording.sql. This release ships the same file as
-// 016_recording.sql, so a row count of schema_migrations is one higher than
-// the number of files here. Readiness compares by release file name only.
+// The live database used the recording migration name 013_recording.sql.
+// This release ships the same file as 016_recording.sql, so a row count of
+// schema_migrations is one higher than the number of files here. Readiness
+// compares by release file name only.
+//
+// The public template is a single-commit snapshot, so this test rebuilds that
+// older shape from the current release files instead of a missing git object.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const OLD_COMMIT = "aa60d6d";
+const OLD_RECORDING_NAME = "013_recording.sql";
+const RELEASE_RECORDING_NAME = "016_recording.sql";
 
-function git(args) {
-  return execFileSync("git", args, { encoding: "utf8" });
-}
-
-test("readiness reports missing 0 on a database built by aa60d6d, and recording rows survive new migrations", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "readiness-aa60d6d-"));
+test("readiness reports missing 0 on a database built with the old recording migration name, and recording rows survive new migrations", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "readiness-old-recording-"));
   const dbPath = join(dir, "live.sqlite");
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  // Build the database exactly as aa60d6d's migrations did.
+  const releaseFiles = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
+  assert.ok(releaseFiles.includes(RELEASE_RECORDING_NAME));
+  assert.ok(!releaseFiles.includes(OLD_RECORDING_NAME));
+
+  // Build the database as the older release did: same recording SQL, old file name.
   const db = new DatabaseSync(dbPath);
   db.exec("create table if not exists schema_migrations (name text primary key)");
-  const oldFiles = git(["ls-tree", "--name-only", `${OLD_COMMIT}:migrations/`])
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((name) => name.endsWith(".sql"))
-    .sort();
-  assert.ok(oldFiles.includes("013_recording.sql"));
-  assert.ok(!oldFiles.includes("016_recording.sql"));
-  for (const file of oldFiles) {
-    db.exec(git(["show", `${OLD_COMMIT}:migrations/${file}`]));
-    db.prepare("insert into schema_migrations (name) values (?)").run(file);
+  for (const file of releaseFiles) {
+    const sqlName = file === RELEASE_RECORDING_NAME ? OLD_RECORDING_NAME : file;
+    db.exec(readFileSync(join("migrations", file), "utf8"));
+    db.prepare("insert into schema_migrations (name) values (?)").run(sqlName);
   }
   db.prepare(
     "insert into call_recordings (id, call_id, status, command_id, client_state, bucket_path, retention_days) values (?, ?, ?, ?, ?, ?, ?)",
@@ -59,13 +56,12 @@ test("readiness reports missing 0 on a database built by aa60d6d, and recording 
   assert.equal(body.checks.migrations.ok, true);
   assert.deepEqual(body.checks.migrations.detail.missing, []);
   assert.equal(body.checks.migrations.detail.missingCount, 0);
-  const releaseFiles = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
   assert.equal(body.checks.migrations.detail.releaseFiles, releaseFiles.length);
 
   const after = new DatabaseSync(dbPath);
   const names = after.prepare("select name from schema_migrations order by name").all().map((row) => row.name);
-  assert.ok(names.includes("013_recording.sql"), "old renamed row is kept");
-  assert.ok(names.includes("016_recording.sql"), "new file name is recorded");
+  assert.ok(names.includes(OLD_RECORDING_NAME), "old renamed row is kept");
+  assert.ok(names.includes(RELEASE_RECORDING_NAME), "new file name is recorded");
   for (const file of releaseFiles) assert.ok(names.includes(file), `applied ${file}`);
   assert.ok(names.length > releaseFiles.length, "old row makes the row total one higher than file count");
   assert.deepEqual(

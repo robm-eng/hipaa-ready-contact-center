@@ -39,7 +39,6 @@ import { RingerAudio, RingerNotice, RingerPanel, useRinger } from "./Ringer";
 import Work, { Worklist } from "./Work";
 import Operations from "./Operations";
 import Settings from "./Settings";
-import Extras from "./Extras";
 import Reports from "../reports/Reports";
 import { useSoftphone } from "./SoftphoneHook";
 import { useScrollFade } from "./scroll-fade.mjs";
@@ -77,15 +76,6 @@ const views = {
   setup: "Setup",
   privacy: "Privacy",
 };
-const extra =
-  process.env.NEXT_PUBLIC_EVAL_EXTRAS === "1"
-    ? {
-        fax: "Fax inbox",
-        clinician: "Clinician",
-        patient: "Patient texts",
-        numbers: "Numbers",
-      }
-    : {};
 const navIcons = {
   work: "M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1v-4zm16 0h-3v5h2a1 1 0 001-1v-4z",
   operations: "M3 5h18v11H3zM8 20h8M12 16v4",
@@ -94,10 +84,6 @@ const navIcons = {
   setup:
     "M4 8h7M15 8h5M4 16h3M11 16h9M13 6a2 2 0 100 4 2 2 0 000-4zM9 14a2 2 0 100 4 2 2 0 000-4z",
   privacy: "M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z",
-  fax: "M6 9V4h12v5M6 18H4V9h16v9h-2M8 14h8v6H8z",
-  clinician: "M12 4a3 3 0 100 6 3 3 0 000-6zM5 20a7 7 0 0114 0",
-  patient: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
-  numbers: "M5 9h14M5 15h14M9 4v16M15 4v16",
 };
 function NavIcon({ name }) {
   const d = navIcons[name];
@@ -637,12 +623,11 @@ function Shell({ api, access }) {
   const visibleViews = Object.fromEntries(
     Object.entries(views).filter(([key]) => !access || canSeeView(pagePerms, key)),
   );
-  const title = views[page] || extra[page] || views.work;
+  const title = views[page] || views.work;
   // A role change (or wrap-up ending) can take the open page away; move to
   // the first page this person can still see instead of drawing nothing.
   useEffect(() => {
     if (!access) return;
-    if (Object.hasOwn(extra, page)) return;
     if (!Object.hasOwn(views, page)) return;
     if (canSeeView(pagePerms, page)) return;
     setPage(firstPage(page, pagePerms));
@@ -729,7 +714,7 @@ function Shell({ api, access }) {
   useEffect(() => {
     function allowedKey(key) {
       if (Object.hasOwn(views, key)) return !access || canSeeView(pagePerms, key);
-      return Object.hasOwn(extra, key);
+      return false;
     }
     function route() {
       const raw = location.hash.slice(1);
@@ -779,10 +764,7 @@ function Shell({ api, access }) {
         setSetupSection(nextKey === "setup" ? section : "");
         return;
       }
-      const next =
-        Object.hasOwn(extra, key) && allowedKey(key)
-          ? key
-          : firstPage(key, pagePerms);
+      const next = firstPage(key, pagePerms);
       setPage(next);
       setSetupSection(next === "setup" ? section : "");
     }
@@ -1174,7 +1156,7 @@ function Shell({ api, access }) {
           )}
         </div>
         <nav ref={navRef} aria-label="Pages">
-          {Object.entries({ ...visibleViews, ...extra }).map(([k, v]) => (
+          {Object.entries(visibleViews).map(([k, v]) => (
             <a
               key={k}
               href={"#" + k}
@@ -1433,7 +1415,6 @@ function Shell({ api, access }) {
           />
         )}
         {page === "reports" && <Reports canExport={allowed("reportsExport")} />}
-        {Object.hasOwn(extra, page) && <Extras d={d} tab={page} />}
       </main>
       </div>
       )}
