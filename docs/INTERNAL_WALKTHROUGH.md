@@ -2,6 +2,18 @@
 
 This note is for an internal write-up. It describes how the contact center works, what changed on this branch, how it was tested, and how the public template was simplified. It is not a compliance certification.
 
+## Contents
+
+1. [Voice API media streaming and WebRTC](#1-voice-api-media-streaming-and-webrtc)
+2. [Audio relay](#2-audio-relay)
+3. [Call and transfer state machine](#3-call-and-transfer-state-machine)
+4. [Quality and latency work on this branch](#4-quality-and-latency-work-on-this-branch)
+5. [Testing methodology](#5-testing-methodology)
+6. [Configurable identifiers](#6-configurable-identifiers)
+7. [Repository simplification](#7-repository-simplification)
+
+For setup and deployment steps, start with the [README](../README.md).
+
 ## 1. Voice API media streaming and WebRTC
 
 The product carries live call audio with **Telnyx Voice API media streaming**:
@@ -131,7 +143,6 @@ Deployment-specific names, numbers, function ids, database ids, bucket names, an
 - Supervision switch: `CC_SUPERVISION`, same fail-closed meaning as before.
 - Sample lines: General Support, Billing, Tier 2 Triage.
 - Placeholder ids and `example.com` hosts in manifests.
-
 
 ## 7. Repository simplification
 
