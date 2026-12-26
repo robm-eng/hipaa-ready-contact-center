@@ -1,4 +1,0 @@
--- Outbound fax support is part of the SQLite baseline schema in 001_init.sql.
--- SQLite cannot alter constraints in place, so referral_faxes.document_label and
--- the referral_faxes_no_email_transit guard (email_transit = false) are declared
--- on the table in 001_init.sql.

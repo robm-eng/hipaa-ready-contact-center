@@ -1717,7 +1717,7 @@ export async function checkLive({
   return { ok, after: stage, problems, lines, details, checks };
 }
 
-const HELP = `Usage: node golive/check-live.mjs --after relay|import|site
+const HELP = `Usage: node scripts/check-live.mjs --after relay|import|site
 
 Read-only check of the live release:
   --after relay   step 2: relay /health, active revision, actor types

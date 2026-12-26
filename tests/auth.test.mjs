@@ -429,14 +429,12 @@ test("D14: an unknown viewer role gets an empty state instead of full state", ()
       callbacks: [{ id: "cb_1" }],
       settings: { fromNumber: "+12028675300", autoRing: true },
     },
-    faxes: [{ id: "fax_1" }],
   };
   const scoped = scopeStateForViewer(full, { role: "mystery-role" });
   assert.deepEqual(scoped.snapshot.calls, []);
   assert.deepEqual(scoped.snapshot.contacts, []);
   assert.deepEqual(scoped.snapshot.callbacks, []);
   assert.deepEqual(scoped.snapshot.settings, {});
-  assert.deepEqual(scoped.faxes, []);
   const light = scopeStateForViewer(full, { role: "mystery-role" }, { light: true });
   assert.equal(light.light, true);
   assert.deepEqual(light.snapshot.calls, []);

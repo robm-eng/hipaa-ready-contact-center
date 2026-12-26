@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { encodeClientState } from "../lib/client-state.mjs";
 import {
   handleVoiceWebhook,
-  handleFaxWebhook,
   getEngine,
   getCallWithLegs,
   mutate,
@@ -442,53 +441,3 @@ test("failed callback attempt returns the callback to pending", async () => {
   assert.equal(maya.status, "Available");
 });
 
-test("fax webhook stores a received referral and ignores a duplicate event", async () => {
-  await resetRuntimeForTests();
-  await ensureRuntime();
-  await sql("delete from webhook_events");
-  const stamp = Date.now();
-  const event = {
-    data: {
-      id: `evt-fax-${stamp}`,
-      event_type: "fax.received",
-      payload: {
-        fax_id: `fax-live-${stamp}`,
-        from: "+14155550171",
-        to: "+14155550190",
-        page_count: 2,
-      },
-    },
-  };
-  const first = await handleFaxWebhook(event, { fetchMedia: false });
-  const second = await handleFaxWebhook(event, { fetchMedia: false });
-  assert.equal(first.ok, true);
-  assert.equal(second.duplicate, true);
-  const rows = await sql("select status, email_transit, media_ciphertext from referral_faxes where fax_id = $1", [`fax-live-${stamp}`]);
-  assert.equal(rows[0].status, "received");
-  assert.equal(rows[0].email_transit, false);
-  assert.ok(rows[0].media_ciphertext);
-});
-
-test("fax.queued and fax.failed update inbox status", async () => {
-  await resetRuntimeForTests();
-  await ensureRuntime();
-  await sql("delete from webhook_events");
-  const faxId = `fax-live-fail-${Date.now()}`;
-  await handleFaxWebhook({
-    data: {
-      id: `evt-fax-queued-${faxId}`,
-      event_type: "fax.queued",
-      payload: { fax_id: faxId, from: "+14155550172", to: "+14155550190" },
-    },
-  });
-  await handleFaxWebhook({
-    data: {
-      id: `evt-fax-failed-${faxId}`,
-      event_type: "fax.failed",
-      payload: { fax_id: faxId, from: "+14155550172", to: "+14155550190", failure_reason: "user_busy" },
-    },
-  });
-  const rows = await sql("select status, failure_reason from referral_faxes where fax_id = $1", [faxId]);
-  assert.equal(rows[0].status, "failed");
-  assert.equal(rows[0].failure_reason, "user_busy");
-});

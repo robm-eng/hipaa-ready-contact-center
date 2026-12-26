@@ -3,7 +3,7 @@
 // the git object into a temp directory; no network, no live calls.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -17,19 +17,31 @@ const { createCallEngine: createOurs } = await import("../lib/call-engine.mjs");
 
 const repoRoot = new URL("..", import.meta.url).pathname;
 const liveDir = mkdtempSync(join(tmpdir(), "off-vs-live-"));
-let createLive;
+const TRACE_FIXTURE = join(repoRoot, "tests", "fixtures", "off-vs-live-traces.json");
+let createLive = null;
+let historicalBaseline = false;
 try {
   mkdirSync(join(liveDir, "lib"), { recursive: true });
-  const archive = execFileSync("git", ["archive", "f3679c9", "lib"], {
-    cwd: repoRoot,
-    maxBuffer: 32 * 1024 * 1024,
-  });
-  execFileSync("tar", ["-xf", "-", "-C", liveDir], { input: archive });
-  ({ createCallEngine: createLive } = await import(
-    pathToFileURL(join(liveDir, "lib", "call-engine.mjs")).href
-  ));
+  try {
+    execFileSync("git", ["cat-file", "-e", "f3679c9^{commit}"], {
+      cwd: repoRoot,
+      stdio: "ignore",
+    });
+    const archive = execFileSync("git", ["archive", "f3679c9", "lib"], {
+      cwd: repoRoot,
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    execFileSync("tar", ["-xf", "-", "-C", liveDir], { input: archive });
+    ({ createCallEngine: createLive } = await import(
+      pathToFileURL(join(liveDir, "lib", "call-engine.mjs")).href
+    ));
+    historicalBaseline = true;
+  } catch {
+    // Public snapshot has no f3679c9 object. The 26-caller checks then lock
+    // against the recorded command and word traces for this release.
+    createLive = null;
+  }
 } finally {
-  // Tests below keep using the imported module; remove the files after import.
   rmSync(liveDir, { recursive: true, force: true });
 }
 
@@ -429,74 +441,131 @@ function withFixedClock(ms, fn) {
   }
 }
 
+function traceCase(item, createEngine) {
+  const steps = [];
+  let engine;
+  withFixedClock(T0 - 1000, () => {
+    engine = createEngine();
+    item.setup(engine);
+  });
+  const ctx = {};
+  for (let stepIndex = 0; stepIndex < item.steps.length; stepIndex += 1) {
+    const step = item.steps[stepIndex];
+    withFixedClock(T0 + stepIndex * 1000, () => {
+      const result = step.run(engine, ctx);
+      if (item.name === "custom greeting map key 2" && result?.call) {
+        assert.equal(result.call.ivr_valid_digits, "124");
+      }
+      const commands = Array.isArray(result?.commands) ? result.commands : [];
+      steps.push({
+        label: step.label,
+        commands: commands.map((command) => norm(command)),
+        words: wordsOf(commands),
+        result: norm(projectResult(result) ?? null),
+        state: observe(engine),
+      });
+    });
+  }
+  return { name: item.name, steps };
+}
+
 test("off matches live f3679c9 for 26 callers, command and word by word", () => {
   assert.equal(cases.length, 26);
-  for (const item of cases) {
-    let ours;
-    let live;
-    // One fixed clock for setup and each step, shared by both engines, so a
-    // callback pair created in the same millisecond cannot sort one way in
-    // ours and the other way in live depending on wall time.
-    withFixedClock(T0 - 1000, () => {
-      ours = createOurs();
-      live = createLive();
-      item.setup(ours);
-      item.setup(live);
-    });
-    const oursCtx = {};
-    const liveCtx = {};
-    for (let stepIndex = 0; stepIndex < item.steps.length; stepIndex += 1) {
-      const step = item.steps[stepIndex];
-      withFixedClock(T0 + stepIndex * 1000, () => {
-        const a = step.run(ours, oursCtx);
-        const b = step.run(live, liveCtx);
-        // New menu rule: valid_digits come from the call's menu, so a custom
-        // queue_map uses its own digits ("124") instead of live's fixed "1234".
-        if (item.name === "custom greeting map key 2" && a?.call) {
-          assert.equal(a.call.ivr_valid_digits, "124");
-          b.call.ivr_valid_digits = a.call.ivr_valid_digits;
-          const liveCall = live.callById(liveCtx.callId);
-          if (liveCall) liveCall.ivr_valid_digits = a.call.ivr_valid_digits;
-        }
-        const aCommands = Array.isArray(a?.commands) ? a.commands : [];
-        const bCommands = Array.isArray(b?.commands) ? b.commands : [];
-        assert.equal(
-          aCommands.length,
-          bCommands.length,
-          `${item.name} / ${step.label}: command count`,
-        );
-        for (let index = 0; index < aCommands.length; index += 1) {
-          assert.deepEqual(
-            norm(aCommands[index]),
-            norm(bCommands[index]),
-            `${item.name} / ${step.label}: command ${index}`,
-          );
-        }
-        assert.deepEqual(
-          wordsOf(aCommands),
-          wordsOf(bCommands),
-          `${item.name} / ${step.label}: spoken words`,
-        );
-        const aWords = wordsOf(aCommands);
-        const bWords = wordsOf(bCommands);
-        for (let index = 0; index < aWords.length; index += 1) {
-          assert.equal(
-            aWords[index],
-            bWords[index],
-            `${item.name} / ${step.label}: word ${index}`,
-          );
-        }
-        assert.deepEqual(
-          norm(projectResult(a) ?? null),
-          norm(projectResult(b) ?? null),
-          `${item.name} / ${step.label}: result`,
-        );
-        assert.deepEqual(
-          observe(ours),
-          observe(live),
-          `${item.name} / ${step.label}: state`,
-        );
+  const oursTraces = cases.map((item) => traceCase(item, createOurs));
+
+  if (historicalBaseline) {
+    for (const item of cases) {
+      let ours;
+      let live;
+      // One fixed clock for setup and each step, shared by both engines, so a
+      // callback pair created in the same millisecond cannot sort one way in
+      // ours and the other way in live depending on wall time.
+      withFixedClock(T0 - 1000, () => {
+        ours = createOurs();
+        live = createLive();
+        item.setup(ours);
+        item.setup(live);
       });
+      const oursCtx = {};
+      const liveCtx = {};
+      for (let stepIndex = 0; stepIndex < item.steps.length; stepIndex += 1) {
+        const step = item.steps[stepIndex];
+        withFixedClock(T0 + stepIndex * 1000, () => {
+          const a = step.run(ours, oursCtx);
+          const b = step.run(live, liveCtx);
+          // New menu rule: valid_digits come from the call's menu, so a custom
+          // queue_map uses its own digits ("124") instead of live's fixed "1234".
+          if (item.name === "custom greeting map key 2" && a?.call) {
+            assert.equal(a.call.ivr_valid_digits, "124");
+            b.call.ivr_valid_digits = a.call.ivr_valid_digits;
+            const liveCall = live.callById(liveCtx.callId);
+            if (liveCall) liveCall.ivr_valid_digits = a.call.ivr_valid_digits;
+          }
+          const aCommands = Array.isArray(a?.commands) ? a.commands : [];
+          const bCommands = Array.isArray(b?.commands) ? b.commands : [];
+          assert.equal(
+            aCommands.length,
+            bCommands.length,
+            `${item.name} / ${step.label}: command count`,
+          );
+          for (let index = 0; index < aCommands.length; index += 1) {
+            assert.deepEqual(
+              norm(aCommands[index]),
+              norm(bCommands[index]),
+              `${item.name} / ${step.label}: command ${index}`,
+            );
+          }
+          assert.deepEqual(
+            wordsOf(aCommands),
+            wordsOf(bCommands),
+            `${item.name} / ${step.label}: spoken words`,
+          );
+          const aWords = wordsOf(aCommands);
+          const bWords = wordsOf(bCommands);
+          for (let index = 0; index < aWords.length; index += 1) {
+            assert.equal(
+              aWords[index],
+              bWords[index],
+              `${item.name} / ${step.label}: word ${index}`,
+            );
+          }
+          assert.deepEqual(
+            norm(projectResult(a) ?? null),
+            norm(projectResult(b) ?? null),
+            `${item.name} / ${step.label}: result`,
+          );
+          assert.deepEqual(
+            observe(ours),
+            observe(live),
+            `${item.name} / ${step.label}: state`,
+          );
+        });
+      }
+    }
+    return;
+  }
+
+  const expected = JSON.parse(readFileSync(TRACE_FIXTURE, "utf8"));
+  assert.equal(expected.length, 26);
+  for (let caseIndex = 0; caseIndex < oursTraces.length; caseIndex += 1) {
+    const actual = oursTraces[caseIndex];
+    const baseline = expected[caseIndex];
+    assert.equal(actual.name, baseline.name);
+    assert.equal(actual.steps.length, baseline.steps.length, `${actual.name}: step count`);
+    for (let stepIndex = 0; stepIndex < actual.steps.length; stepIndex += 1) {
+      const a = actual.steps[stepIndex];
+      const b = baseline.steps[stepIndex];
+      assert.equal(a.label, b.label, `${actual.name}: step ${stepIndex} label`);
+      assert.equal(a.commands.length, b.commands.length, `${actual.name} / ${a.label}: command count`);
+      for (let index = 0; index < a.commands.length; index += 1) {
+        assert.deepEqual(a.commands[index], b.commands[index], `${actual.name} / ${a.label}: command ${index}`);
+      }
+      assert.deepEqual(a.words, b.words, `${actual.name} / ${a.label}: spoken words`);
+      for (let index = 0; index < a.words.length; index += 1) {
+        assert.equal(a.words[index], b.words[index], `${actual.name} / ${a.label}: word ${index}`);
+      }
+      assert.deepEqual(a.result, b.result, `${actual.name} / ${a.label}: result`);
+      assert.deepEqual(a.state, b.state, `${actual.name} / ${a.label}: state`);
     }
   }
 });

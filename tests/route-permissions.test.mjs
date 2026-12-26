@@ -21,7 +21,6 @@ const ALLOWED_WITHOUT_ACTION = new Map([
   ["app/api/auth/change-password/route.js", "signed-in person changes their own password through session-only auth:change_password"],
   ["app/api/softphone/relay-events/route.js", "relay ingest authenticated by the signed relay headers inside the runtime"],
   ["app/api/telnyx/voice/webhook/route.js", "signed Telnyx webhook, not a logged-in user action"],
-  ["app/api/telnyx/fax/webhook/route.js", "signed Telnyx webhook, not a logged-in user action"],
   ["app/api/telnyx/messaging/webhook/route.js", "signed Telnyx webhook, not a logged-in user action"],
   ["app/api/recordings/[id]/playback/route.js", "POST is a 405 Method Not Allowed stub; GET checks recording:listen"],
 ]);

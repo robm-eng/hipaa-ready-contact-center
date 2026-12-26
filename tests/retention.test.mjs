@@ -59,7 +59,7 @@ test("D20: retention purges old ended calls and redacts older caller details", a
   }
 });
 
-test("D20: light polling omits legs, contacts, faxes and endpoint details", async () => {
+test("D20: light polling omits legs, contacts, and endpoint details", async () => {
   await resetRuntimeForTests();
   try {
     await ensureRuntime();
@@ -71,7 +71,6 @@ test("D20: light polling omits legs, contacts, faxes and endpoint details", asyn
     assert.equal(light.snapshot.contacts, undefined);
     assert.equal(light.snapshot.legs, undefined);
     assert.equal(light.snapshot.routes, undefined);
-    assert.equal(light.faxes, undefined);
     assert.ok(light.snapshot.agents.every((agent) => agent.endpoint_value === undefined));
   } finally {
     await resetRuntimeForTests();
@@ -92,7 +91,6 @@ test("D20: agent-scoped state hides other staff, unrelated calls, and caller num
     assert.equal(state.snapshot.calls.some((item) => item.id === call.id), false);
     assert.deepEqual(state.snapshot.contacts, []);
     assert.deepEqual(state.snapshot.routes, []);
-    assert.ok(state.faxes.length === 0);
     for (const item of state.snapshot.calls) {
       assert.equal(item.caller_number === "[redacted]" || item.agent_id === "agt_maya" || item.offered_agent_id === "agt_maya", true);
     }

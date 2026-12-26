@@ -10,7 +10,8 @@
     "test": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 node --test --test-concurrency=1 --test-force-exit $(ls tests/*.test.mjs | grep -v -E '^tests/(switches-off|off-vs-live)\\.test\\.mjs$') relay/tests/*.test.mjs",
     "test:signin": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_PERSON_LOGIN=1 CC_SESSION_SECRET=test-signin-secret CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 node --test --test-concurrency=1 --test-force-exit $(ls tests/*.test.mjs | grep -v -E '^tests/(switches-off|off-vs-live)\\.test\\.mjs$')",
     "test:off": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=0 CC_BUSY_LINES=0 CC_CALLBACKS=0 node --test --test-concurrency=1 --test-force-exit tests/switches-off.test.mjs tests/off-vs-live.test.mjs tests/menu-calls.test.mjs tests/release-switches.test.mjs",
-    "test:storm": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 sh -c 'seeds=200; for a in \"$@\"; do case \"$a\" in --seeds=*) seeds=${a#--seeds=};; esac; done; STORM_SEEDS=$seeds exec node --test --test-concurrency=1 --test-force-exit tests/storm-seeds.test.mjs' sh"
+    "test:storm": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 sh -c 'seeds=200; for a in \"$@\"; do case \"$a\" in --seeds=*) seeds=${a#--seeds=};; esac; done; STORM_SEEDS=$seeds exec node --test --test-concurrency=1 --test-force-exit tests/storm-seeds.test.mjs' sh",
+    "verify": "npm test && npm run test:signin && npm run test:off && npm --prefix relay test && npm --prefix relay run typecheck && npm run build"
   },
   "engines": {
     "node": ">=22.5"

@@ -33,7 +33,6 @@ const { GET: customersGET } = await import("../app/api/customers/route.js");
 const { GET: reportsGET } = await import("../app/api/reports/route.js");
 const { GET: reportsExportGET } = await import("../app/api/reports/export/route.js");
 const { GET: recordingsGET } = await import("../app/api/recordings/route.js");
-const { POST: clinicianCallsPOST } = await import("../app/api/clinician/calls/route.js");
 
 const NOW = Date.UTC(2026, 11, 24, 12, 0, 0);
 const ISO = new Date(NOW).toISOString();
@@ -65,7 +64,6 @@ async function resetTables() {
     "message_threads",
     "messages",
     "patient_records",
-    "referral_faxes",
   ]) {
     await sql(`delete from ${table}`).catch(() => {});
   }
@@ -234,10 +232,7 @@ test("state route reads Center live state with public extras, drafts, viewer sco
       assert.equal(admin.apiKeyConfigured, false);
       assert.equal(admin.signatureEnforced, false);
       assert.deepEqual(admin.softphone, { enabled: false });
-      assert.equal(admin.faxSetup.live, false);
-      assert.match(admin.faxSetup.warning, /TELNYX_FAX_APPLICATION_ID/);
       assert.equal(admin.messagingSetup.warning, null);
-      assert.ok(Array.isArray(admin.faxes));
       assert.equal(admin.testRun.active, false);
       assert.ok(admin.version > 0);
       assert.equal(admin.viewer.kind, adminAccount.viewerKind);
@@ -269,7 +264,6 @@ test("state route reads Center live state with public extras, drafts, viewer sco
       assert.deepEqual(scoped.snapshot.contacts, []);
       assert.deepEqual(scoped.snapshot.routes, []);
       assert.deepEqual(scoped.snapshot.calls.map((call) => call.id), [maya.callId]);
-      assert.deepEqual(scoped.faxes, []);
       assert.deepEqual(scoped.drafts.map((draft) => draft.notes), ["Maya private note"]);
       assert.equal(scoped.testRun.active, false);
       assert.equal(scoped.signatureEnforced, false);
@@ -283,7 +277,6 @@ test("state route reads Center live state with public extras, drafts, viewer sco
       assert.equal(light.snapshot.legs, undefined);
       assert.equal(light.snapshot.contacts, undefined);
       assert.equal(light.snapshot.routes, undefined);
-      assert.equal(light.faxes, undefined);
       assert.deepEqual(light.drafts, []);
       assert.equal(light.snapshot.agents.every((item) => item.endpoint_value === undefined), true);
       assert.equal(light.testRun.active, false);
@@ -308,7 +301,6 @@ test("state route reads Center live state with public extras, drafts, viewer sco
         assert.equal(live.liveReady, true);
         assert.equal(live.apiKeyConfigured, true);
         assert.equal(live.signatureEnforced, true);
-        assert.equal(live.faxSetup.live, true);
         assert.equal(live.messagingSetup.live, true);
         const scopedLiveRes = await stateGET(
           req("http://127.0.0.1:3100/api/state", { cookie: agent.cookie }),
@@ -317,7 +309,6 @@ test("state route reads Center live state with public extras, drafts, viewer sco
         const scopedLive = await scopedLiveRes.json();
         assert.equal(scopedLive.mode, "live");
         assert.equal(scopedLive.liveReady, true);
-        assert.equal(scopedLive.faxSetup.live, true);
         assert.equal(scopedLive.messagingSetup.live, true);
         assert.equal(scopedLive.snapshot.settings.connectionId, undefined);
         assert.equal(scopedLive.snapshot.settings.fromNumber, undefined);
@@ -337,7 +328,6 @@ test("state route reads Center live state with public extras, drafts, viewer sco
         assert.equal(liveAgent.liveReady, true);
         assert.equal(liveAgent.snapshot.settings.connectionId, undefined);
         assert.equal(liveAgent.snapshot.settings.fromNumber, undefined);
-        assert.equal(liveAgent.faxSetup.fromNumberConfigured, true);
         assert.equal(liveAgent.messagingSetup.fromNumberConfigured, true);
         const liveAgentLightRes = await stateGET(
           req("http://127.0.0.1:3100/api/state?light=1", { cookie: agent.cookie }),
@@ -873,23 +863,7 @@ test("read visibility scopes customer profile and finished calls to own records 
         "insert into message_threads (id, kind, title, contact_number, assigned_to) values ($1,$2,$3,$4,$5)",
         ["thr_unassigned", "clinician", "Jordan Alvarez · Unassigned", "+14155550181", null],
       );
-      await sql(
-        `insert into referral_faxes (id, fax_id, status, direction, from_number, to_number, page_count, assigned_to, document_label)
-         values ($1,$2,'received','inbound',$3,$4,1,$5,'Jordan Alvarez referral')`,
-        ["fax_maya", "fax_scope_maya", "+14155550181", "+14155550200", "agt_maya"],
-      );
-      await sql(
-        `insert into referral_faxes (id, fax_id, status, direction, from_number, to_number, page_count, assigned_to, document_label)
-         values ($1,$2,'received','inbound',$3,$4,1,$5,'Jordan Alvarez referral')`,
-        ["fax_luis", "fax_scope_luis", "+14155550181", "+14155550200", "agt_luis"],
-      );
-      await sql(
-        `insert into referral_faxes (id, fax_id, status, direction, from_number, to_number, page_count, assigned_to, document_label)
-         values ($1,$2,'received','inbound',$3,$4,1,$5,'Jordan Alvarez referral')`,
-        ["fax_unassigned", "fax_scope_unassigned", "+14155550181", "+14155550200", null],
-      );
-
-      // One helper gives the rule for calls, notes, callbacks, messages and faxes.
+      // One helper gives the rule for calls, notes, callbacks, and messages.
       const agentReads = readVisibility(maya);
       assert.equal(agentReads.scope, "own");
       assert.equal(agentReads.call({ agent_id: "agt_maya" }), true);
@@ -917,10 +891,7 @@ test("read visibility scopes customer profile and finished calls to own records 
       assert.equal(agentReads.callback({ agent_id: "agt_luis" }), false);
       assert.equal(agentReads.messageThread({ assigned_to: maya.id }), true);
       assert.equal(agentReads.messageThread({ assigned_to: luis.id }), false);
-      assert.equal(agentReads.fax({ assigned_to: "agt_maya" }), true);
-      assert.equal(agentReads.fax({ assigned_to: "agt_luis" }), false);
       assert.equal(readVisibility({ ...supervisor, permissions: permissionsForRole([], "supervisor") }).call({ agent_id: "agt_luis" }), true);
-      assert.equal(readVisibility({ ...admin, permissions: permissionsForRole([], "admin") }).fax({ assigned_to: null }), true);
       assert.equal(readVisibility({ role: "mystery", permissions: [] }).call({ agent_id: "agt_maya" }), false);
 
       try {
@@ -937,14 +908,12 @@ test("read visibility scopes customer profile and finished calls to own records 
         assert.equal(JSON.stringify(mayaProfile).includes("Luis offered-only note"), false);
         assert.deepEqual(mayaProfile.callbacks.map((callback) => callback.id), ["cb_maya"]);
         assert.deepEqual(mayaProfile.messageThreads.map((thread) => thread.id), ["thr_maya"]);
-        assert.deepEqual(mayaProfile.faxes.map((fax) => fax.id), ["fax_maya"]);
         assert.equal(mayaProfile.summary.calls, 1);
         assert.equal(mayaProfile.summary.callbacks, 1);
         assert.equal(mayaProfile.summary.threads, 1);
-        assert.equal(mayaProfile.summary.faxes, 1);
         assert.deepEqual(
           mayaProfile.timeline.map((row) => row.id).sort(),
-          ["cb_maya", "call_own", "fax_maya", "thr_maya"].sort(),
+          ["cb_maya", "call_own", "thr_maya"].sort(),
         );
 
         const luisProfile = await (
@@ -960,7 +929,6 @@ test("read visibility scopes customer profile and finished calls to own records 
         );
         assert.deepEqual(luisProfile.callbacks.map((callback) => callback.id), ["cb_luis"]);
         assert.deepEqual(luisProfile.messageThreads.map((thread) => thread.id), ["thr_luis"]);
-        assert.deepEqual(luisProfile.faxes.map((fax) => fax.id), ["fax_luis"]);
 
         for (const viewer of [supervisor, admin]) {
           const allProfile = await (
@@ -973,7 +941,6 @@ test("read visibility scopes customer profile and finished calls to own records 
           assert.equal(allProfile.summary.calls, 3);
           assert.equal(allProfile.summary.callbacks, 3);
           assert.equal(allProfile.summary.threads, 3);
-          assert.equal(allProfile.summary.faxes, 3);
           assert.ok(allProfile.calls.some((call) => call.notes === "Luis private note"));
         }
 
@@ -1104,110 +1071,6 @@ test("recordings route lists by role for signed-in people and refuses agents", a
         await closeApp();
       }
     });
-  } finally {
-    await resetTables();
-  }
-});
-
-test("clinician calls start through Center and call-status finds live and finished calls with legs", async () => {
-  await resetTables();
-  try {
-    const records = baseRecords();
-    await writeHistory([
-      historyEntry(
-        makeCall("call_clin_finished", {
-          agent_id: "agt_maya",
-          state: "ended",
-          disposition: "Resolved",
-        }),
-      ),
-    ]);
-    await openTestApp(records);
-    try {
-      const clinician = await makeUser({
-        username: "clin.dana",
-        role: "agent",
-        agentId: "clin_dana",
-      });
-      const startedRes = await clinicianCallsPOST(
-        req("http://127.0.0.1:3100/api/clinician/calls", {
-          method: "POST",
-          cookie: clinician.cookie,
-          body: {
-            action: "start-call",
-            clinicianId: "clin_dana",
-            patientNumber: "+14155550181",
-            patientLabel: "Jordan Alvarez",
-          },
-        }),
-      );
-      assert.equal(startedRes.status, 200);
-      const started = await startedRes.json();
-      assert.ok(started.call?.id);
-      assert.equal(started.mode, "demo");
-      assert.equal(started.testRun.active, false);
-      assert.equal(Array.isArray(started.snapshot.calls), true);
-      assert.equal(
-        started.snapshot.calls.some((call) => call.id === started.call.id),
-        true,
-      );
-      assert.equal(started.call.agent_id, "clin_dana");
-      assert.equal(started.call.destination_number, "+14155550181");
-
-      const statusRes = await clinicianCallsPOST(
-        req("http://127.0.0.1:3100/api/clinician/calls", {
-          method: "POST",
-          cookie: clinician.cookie,
-          body: { action: "call-status", callId: started.call.id },
-        }),
-      );
-      assert.equal(statusRes.status, 200);
-      const status = await statusRes.json();
-      assert.equal(status.call.id, started.call.id);
-      assert.ok(status.legs.length > 0);
-      assert.equal(
-        status.legs.every((leg) => leg.work_item_id === started.call.id),
-        true,
-      );
-
-      const finishedRes = await clinicianCallsPOST(
-        req("http://127.0.0.1:3100/api/clinician/calls", {
-          method: "POST",
-          cookie: clinician.cookie,
-          body: { action: "call-status", callId: "call_clin_finished" },
-        }),
-      );
-      assert.equal(finishedRes.status, 200);
-      const finished = await finishedRes.json();
-      assert.equal(finished.call.id, "call_clin_finished");
-      assert.equal(finished.call.state, "ended");
-      assert.ok(finished.legs.length > 0);
-      assert.equal(
-        finished.legs.every((leg) => leg.work_item_id === "call_clin_finished"),
-        true,
-      );
-
-      const missing = await clinicianCallsPOST(
-        req("http://127.0.0.1:3100/api/clinician/calls", {
-          method: "POST",
-          cookie: clinician.cookie,
-          body: { action: "call-status", callId: "call_missing" },
-        }),
-      );
-      assert.equal(missing.status, 404);
-      assert.equal((await missing.json()).error, "Unknown call");
-
-      const unknown = await clinicianCallsPOST(
-        req("http://127.0.0.1:3100/api/clinician/calls", {
-          method: "POST",
-          cookie: clinician.cookie,
-          body: { action: "mystery" },
-        }),
-      );
-      assert.equal(unknown.status, 400);
-    } finally {
-      await closeApp();
-    }
   } finally {
     await resetTables();
   }

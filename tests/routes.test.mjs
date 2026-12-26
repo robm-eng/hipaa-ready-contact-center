@@ -6,12 +6,7 @@ import { GET as livenessGET } from "../app/health/liveness/route.js";
 import { GET as sessionGET } from "../app/api/auth/session/route.js";
 import { GET as eventsGET } from "../app/api/events/route.js";
 import { GET as routingGET, POST as routingPOST } from "../app/api/routing/route.js";
-import { GET as faxesGET, POST as faxesPOST } from "../app/api/faxes/route.js";
-import { POST as faxPOST } from "../app/api/faxes/[id]/route.js";
-import { GET as faxMediaGET } from "../app/api/faxes/[id]/media/route.js";
-import { POST as faxOutboundPOST } from "../app/api/faxes/outbound/route.js";
 import { POST as voiceWebhookPOST } from "../app/api/telnyx/voice/webhook/route.js";
-import { POST as faxWebhookPOST } from "../app/api/telnyx/fax/webhook/route.js";
 import { POST as messagingWebhookPOST } from "../app/api/telnyx/messaging/webhook/route.js";
 import { GET as setupGET, POST as setupPOST } from "../app/api/telnyx/setup/route.js";
 import { ensureRuntime, resetRuntimeForTests } from "./helpers/center-harness.mjs";
@@ -203,70 +198,6 @@ test("routing route reads and updates editable routes and queues", async () => {
   });
 });
 
-test("fax routes list, simulate, review, read encrypted media, and queue outbound without email", async () => {
-  await withEnv({ CC_OPERATOR_PASSWORD: undefined, TELNYX_API_KEY: undefined, TELNYX_PUBLIC_KEY: undefined }, async () => {
-    await resetRuntimeForTests();
-    try {
-      await ensureRuntime();
-      const cookie = await signedInCookie({ username: "routes.fax.admin", role: "admin" });
-      const list = await faxesGET(
-        req("http://127.0.0.1:3100/api/faxes", { headers: { cookie } }),
-      );
-      assert.equal(list.status, 200);
-      assert.ok(Array.isArray((await list.json()).faxes));
-
-      const simulated = await faxesPOST(
-        req("http://127.0.0.1:3100/api/faxes", {
-          method: "POST",
-          headers: { cookie },
-          body: { action: "simulate" },
-        }),
-      );
-      assert.equal(simulated.status, 200);
-      const faxes = (await simulated.json()).faxes;
-      const inbound = faxes.find((fax) => fax.direction === "inbound");
-      assert.ok(inbound, "demo inbound fax present");
-      assert.equal(inbound.email_transit, false);
-
-      const media = await faxMediaGET(
-        req(`http://127.0.0.1:3100/api/faxes/${inbound.id}/media`, { headers: { cookie } }),
-        { params: Promise.resolve({ id: inbound.id }) },
-      );
-      assert.equal(media.status, 200);
-      assert.match(await media.text(), /SAMPLE DOCUMENT/);
-
-      const reviewed = await faxPOST(
-        req(`http://127.0.0.1:3100/api/faxes/${inbound.id}`, {
-          method: "POST",
-          headers: { cookie },
-          body: { review_status: "reviewed", assigned_to: "Referral team" },
-        }),
-        { params: Promise.resolve({ id: inbound.id }) },
-      );
-      assert.equal(reviewed.status, 200);
-      const reviewedRow = (await reviewed.json()).faxes.find((fax) => fax.id === inbound.id);
-      assert.equal(reviewedRow.review_status, "reviewed");
-
-      const outbound = await faxOutboundPOST(
-        req("http://127.0.0.1:3100/api/faxes/outbound", {
-          method: "POST",
-          headers: { cookie },
-          body: { to: "+14155550175", documentLabel: "Sample referral packet", simulateOutcome: "failed" },
-        }),
-      );
-      assert.equal(outbound.status, 200);
-      const result = await outbound.json();
-      assert.equal(result.ok, true);
-      assert.equal(result.simulated, true);
-      assert.equal(result.fax.status, "queued");
-      assert.equal(result.fax.direction, "outbound");
-      assert.ok(result.faxes.every((fax) => fax.email_transit === false));
-    } finally {
-      await resetRuntimeForTests();
-    }
-  });
-});
-
 test("voice webhook route rejects unsigned live webhooks when the public key is missing and invalid JSON in demo mode", async () => {
   await withEnv({ TELNYX_API_KEY: "test-key-not-real", TELNYX_PUBLIC_KEY: undefined }, async () => {
     const live = await voiceWebhookPOST(
@@ -293,61 +224,53 @@ test("voice webhook route rejects unsigned live webhooks when the public key is 
   });
 });
 
-test("fax and messaging webhook routes reject unsigned live webhooks and process demo events", async () => {
-  const routes = [
-    ["fax", faxWebhookPOST, "http://127.0.0.1:3100/api/telnyx/fax/webhook", "fax.queued"],
-    ["messaging", messagingWebhookPOST, "http://127.0.0.1:3100/api/telnyx/messaging/webhook", "message.sent"],
-  ];
+test("messaging webhook route rejects unsigned live webhooks and processes demo events", async () => {
+  const handler = messagingWebhookPOST;
+  const url = "http://127.0.0.1:3100/api/telnyx/messaging/webhook";
+  const eventType = "message.sent";
   await withEnv({ TELNYX_API_KEY: "test-key-not-real", TELNYX_PUBLIC_KEY: undefined }, async () => {
-    for (const [, handler, url, eventType] of routes) {
-      const live = await handler(
-        req(url, {
-          method: "POST",
-          body: { data: { id: `evt-unsigned-${eventType}`, event_type: eventType, payload: {} } },
-        }),
-      );
-      assert.equal(live.status, 401);
-      const payload = await live.json();
-      assert.equal(payload.error, "invalid_signature");
-      assert.equal(payload.reason, "public_key_missing");
-    }
+    const live = await handler(
+      req(url, {
+        method: "POST",
+        body: { data: { id: `evt-unsigned-${eventType}`, event_type: eventType, payload: {} } },
+      }),
+    );
+    assert.equal(live.status, 401);
+    const payload = await live.json();
+    assert.equal(payload.error, "invalid_signature");
+    assert.equal(payload.reason, "public_key_missing");
   });
 
   await withEnv({ CC_OPERATOR_PASSWORD: undefined, TELNYX_API_KEY: undefined, TELNYX_PUBLIC_KEY: undefined }, async () => {
     await resetRuntimeForTests();
     try {
       await ensureRuntime();
-      for (const [source, handler, url, eventType] of routes) {
-        const invalid = await handler(
-          req(url, {
-            method: "POST",
-            body: "{not json",
-          }),
-        );
-        assert.equal(invalid.status, 400);
-        assert.equal((await invalid.json()).error, "invalid_json");
+      const invalid = await handler(
+        req(url, {
+          method: "POST",
+          body: "{not json",
+        }),
+      );
+      assert.equal(invalid.status, 400);
+      assert.equal((await invalid.json()).error, "invalid_json");
 
-        const event = {
-          data: {
-            id: `evt-route-${source}`,
-            event_type: eventType,
-            payload:
-              source === "fax"
-                ? { fax_id: "fax-route-test", from: "+14155550175", to: "+14155550176" }
-                : { id: "msg-route-test", to: [{ phone_number: "+14155550176", status: "sent" }] },
-          },
-        };
-        const first = await handler(req(url, { method: "POST", body: event }));
-        assert.equal(first.status, 200);
-        const firstBody = await first.json();
-        assert.equal(firstBody.received, true);
-        assert.equal(firstBody.duplicate, false);
-        assert.equal(firstBody.verification, "permissive");
+      const event = {
+        data: {
+          id: "evt-route-messaging",
+          event_type: eventType,
+          payload: { id: "msg-route-test", to: [{ phone_number: "+14155550176", status: "sent" }] },
+        },
+      };
+      const first = await handler(req(url, { method: "POST", body: event }));
+      assert.equal(first.status, 200);
+      const firstBody = await first.json();
+      assert.equal(firstBody.received, true);
+      assert.equal(firstBody.duplicate, false);
+      assert.equal(firstBody.verification, "permissive");
 
-        const second = await handler(req(url, { method: "POST", body: event }));
-        assert.equal(second.status, 200);
-        assert.equal((await second.json()).duplicate, true);
-      }
+      const second = await handler(req(url, { method: "POST", body: event }));
+      assert.equal(second.status, 200);
+      assert.equal((await second.json()).duplicate, true);
     } finally {
       await resetRuntimeForTests();
     }

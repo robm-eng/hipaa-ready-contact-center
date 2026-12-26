@@ -4,7 +4,7 @@ The Setup page shows one plain **Phone system** line for managers. The
 installer command in this file is for the person who installs or repairs the
 site. It talks to a running site through the same routes the Setup page uses
 (`GET/POST /api/telnyx/setup` and `POST /api/test-run`) and signs in the way
-`golive/check-live.mjs` and `tools/softphone-tests` do. It never prints a
+`scripts/check-live.mjs` and `tools/softphone-tests` do. It never prints a
 password, cookie, API key or raw provider error.
 
 No command here buys, ports, moves or deletes a phone number, creates a

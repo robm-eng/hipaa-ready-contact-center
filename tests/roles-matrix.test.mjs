@@ -346,7 +346,6 @@ const NO_PERSON_ACTION = new Set([
   "app/api/auth/unlock/route.js",
   "app/api/recordings/[id]/playback/route.js",
   "app/api/softphone/relay-events/route.js",
-  "app/api/telnyx/fax/webhook/route.js",
   "app/api/telnyx/messaging/webhook/route.js",
   "app/api/telnyx/voice/webhook/route.js",
 ]);
@@ -417,7 +416,8 @@ test("every mutating API route permission gate allows or refuses each of the fiv
       }
     }
   }
-  assert.ok(checkedRoutes >= 30, `checked mutating routes ${checkedRoutes}`);
+  // Parked fax, clinician, and patient-text routes were removed from the public template.
+  assert.ok(checkedRoutes >= 28, `checked mutating routes ${checkedRoutes}`);
   assert.ok(checkedPermissions >= 50, `checked route permission literals ${checkedPermissions}`);
 
   // requireAnyAction follows the same list: any allowed name passes, none refuses.

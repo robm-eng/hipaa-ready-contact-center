@@ -281,7 +281,6 @@ test("real run writes Center records once, verifies counts and ten random record
         "messages",
         "message_threads",
         "patient_records",
-        "referral_faxes",
         "number_inventory",
       ];
       const before = {};

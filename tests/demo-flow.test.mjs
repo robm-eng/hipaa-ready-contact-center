@@ -6,8 +6,6 @@ import {
   mutate,
   getPublicState,
   getFinishedStateForViewer,
-  injectDemoFax,
-  readFaxMedia,
 } from "./helpers/center-harness.mjs";
 import { routeToLine } from "./helpers/offer.mjs";
 
@@ -114,18 +112,6 @@ test("hangup clears a waiting call and a just-answered call without the demo tim
   assert.equal(snapshot.agents.find((agent) => agent.id === "agt_maya").status, "Available");
   finished = await getFinishedStateForViewer({ role: "admin" });
   assert.equal(finished.calls.find((call) => call.id === answeredId).state, "ended");
-});
-
-test("referral fax inbox opens an inbound demo fax with no email transit", async () => {
-  await resetRuntimeForTests();
-  await ensureRuntime();
-  await injectDemoFax();
-  const state = await getPublicState();
-  const received = state.faxes.find((fax) => fax.status === "received" && fax.has_media);
-  assert.ok(received, "demo inbox has a received fax with media");
-  assert.equal(received.email_transit, false);
-  const media = await readFaxMedia(received.id);
-  assert.match(Buffer.from(media.bytes).toString("utf8"), /SAMPLE DOCUMENT/);
 });
 
 test("demo seed roster lists every fictional agent, clinician, queue, and sample contact with matching IVR routing", async () => {

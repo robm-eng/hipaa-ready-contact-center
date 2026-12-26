@@ -92,7 +92,6 @@ test("product call code never enables recording or transcription", async () => {
     "lib/center/webhooks.mjs",
     "lib/call-engine.mjs",
     "app/api/calls/route.js",
-    "app/api/clinician/calls/route.js",
   ];
   for (const file of productFiles) {
     const source = await readFile(file, "utf8");

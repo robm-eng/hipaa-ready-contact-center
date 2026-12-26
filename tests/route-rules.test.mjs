@@ -91,7 +91,6 @@ async function resetTables() {
     "branding_settings",
     "call_history_legs",
     "call_history",
-    "referral_faxes",
     "audit_log",
     "auth_sessions",
     "login_attempts",
@@ -449,21 +448,6 @@ test("finding 9: finished calls and customers are own or all, and customers keep
 
   try {
     const { maya, luis, sam, avery } = await seedRoles();
-    await sql(
-      `insert into referral_faxes (id, fax_id, status, direction, from_number, to_number, page_count, assigned_to, document_label)
-       values ($1,$2,'received','inbound',$3,$4,1,$5,'Jordan Alvarez referral')`,
-      ["fax_rules_maya", "fax_rules_maya_id", "+14155550181", "+14155550200", "agt_maya"],
-    );
-    await sql(
-      `insert into referral_faxes (id, fax_id, status, direction, from_number, to_number, page_count, assigned_to, document_label)
-       values ($1,$2,'received','inbound',$3,$4,1,$5,'Jordan Alvarez referral')`,
-      ["fax_rules_luis", "fax_rules_luis_id", "+14155550181", "+14155550200", "agt_luis"],
-    );
-    await sql(
-      `insert into referral_faxes (id, fax_id, status, direction, from_number, to_number, page_count, assigned_to, document_label)
-       values ($1,$2,'received','inbound',$3,$4,1,$5,'Jordan Alvarez referral')`,
-      ["fax_rules_unassigned", "fax_rules_unassigned_id", "+14155550181", "+14155550200", null],
-    );
 
     // GET /api/calls/finished: agent own, supervisor/admin all.
     const mayaFinished = await finishedGET(
@@ -536,10 +520,6 @@ test("finding 9: finished calls and customers are own or all, and customers keep
         mayaProfile.callbacks.map((callback) => callback.id),
         ["cb_rules_maya"],
       );
-      assert.deepEqual(
-        mayaProfile.faxes.map((fax) => fax.id),
-        ["fax_rules_maya"],
-      );
 
       for (const signed of [sam, avery]) {
         const response = await customersGET(
@@ -554,10 +534,6 @@ test("finding 9: finished calls and customers are own or all, and customers keep
         assert.deepEqual(
           profile.callbacks.map((callback) => callback.id).sort(),
           ["cb_rules_luis", "cb_rules_maya", "cb_rules_unassigned"],
-        );
-        assert.deepEqual(
-          profile.faxes.map((fax) => fax.id).sort(),
-          ["fax_rules_luis", "fax_rules_maya", "fax_rules_unassigned"],
         );
       }
       assert.equal(

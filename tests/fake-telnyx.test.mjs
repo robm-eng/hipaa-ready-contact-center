@@ -8,7 +8,6 @@ import {
   drainSenderAt,
   ensureRuntime,
   getEngine,
-  handleFaxWebhook,
   handleMessagingWebhook,
   mutate,
   pauseSender,
@@ -23,12 +22,10 @@ import {
   CONTRACT_SOURCES,
 } from "../tools/fake-telnyx/fixtures.mjs";
 import * as voiceRoute from "../app/api/telnyx/voice/webhook/route.js";
-import * as faxRoute from "../app/api/telnyx/fax/webhook/route.js";
 import * as messagingRoute from "../app/api/telnyx/messaging/webhook/route.js";
 
 const WEBHOOK_ROUTES = {
   "/api/telnyx/voice/webhook": voiceRoute,
-  "/api/telnyx/fax/webhook": faxRoute,
   "/api/telnyx/messaging/webhook": messagingRoute,
 };
 
@@ -616,45 +613,10 @@ test("fake Telnyx keeps dial stream_url visible on the call and clears it on str
   }
 });
 
-test("D2: fax and messaging webhook events retry after a failed attempt", async () => {
+test("D2: messaging webhook events retry after a failed attempt", async () => {
   await resetRuntimeForTests();
   try {
     await ensureRuntime();
-    const faxEvent = {
-      data: {
-        id: "evt-d2-fax-retry",
-        event_type: "fax.queued",
-        payload: {
-          fax_id: "fax-d2-retry",
-          from: "+12028675300",
-          to: "+12127654300",
-        },
-      },
-    };
-    const firstFax = await handleFaxWebhook(faxEvent, {
-      hooks: {
-        afterStore() {
-          throw new Error("simulated_fax_failure");
-        },
-      },
-    });
-    assert.equal(firstFax.ok, false);
-    assert.equal(firstFax.status, 500);
-    let rows = await sql("select status, attempts from webhook_events where event_id = $1", [
-      "evt-d2-fax-retry",
-    ]);
-    assert.equal(rows[0].status, "failed");
-    assert.equal(Number(rows[0].attempts), 1);
-    const secondFax = await handleFaxWebhook(faxEvent);
-    assert.equal(secondFax.ok, true);
-    rows = await sql("select status, attempts from webhook_events where event_id = $1", [
-      "evt-d2-fax-retry",
-    ]);
-    assert.equal(rows[0].status, "done");
-    assert.equal(Number(rows[0].attempts), 2);
-    const thirdFax = await handleFaxWebhook(faxEvent);
-    assert.equal(thirdFax.duplicate, true);
-
     const messageEvent = {
       data: {
         id: "evt-d2-msg-retry",
@@ -674,7 +636,7 @@ test("D2: fax and messaging webhook events retry after a failed attempt", async 
     });
     assert.equal(firstMessage.ok, false);
     assert.equal(firstMessage.status, 500);
-    rows = await sql("select status, attempts from webhook_events where event_id = $1", [
+    let rows = await sql("select status, attempts from webhook_events where event_id = $1", [
       "evt-d2-msg-retry",
     ]);
     assert.equal(rows[0].status, "failed");

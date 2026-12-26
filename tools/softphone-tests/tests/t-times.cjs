@@ -1160,7 +1160,7 @@ runTest({
         }
       }
       // First staff sound frame the relay sends to the caller's leg after
-      // Answer, same meaning as golive/answer-time.mjs. Local: first audible
+      // Answer timing. Local: first audible
       // frame in the fake caller's received media. Copy/live: relay room
       // stats record the first staff frame forwarded to the caller leg.
       if (ctx.local && answerPress.pressEpoch != null) {

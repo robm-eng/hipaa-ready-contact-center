@@ -76,7 +76,6 @@ const OLD_COUNT_TABLES = [
   "messages",
   "message_threads",
   "patient_records",
-  "referral_faxes",
   "number_inventory",
 ];
 

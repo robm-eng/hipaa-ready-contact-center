@@ -16,7 +16,6 @@ import { listDrafts } from "../../lib/center/drafts.mjs";
 import { handleVoiceWebhook as centerHandleVoiceWebhook } from "../../lib/center/webhooks.mjs";
 import { tick } from "../../lib/center/tick.mjs";
 import { sql } from "../../lib/db.mjs";
-import { invalidateFaxesCache } from "../../lib/fax-store.mjs";
 import { clearUserSessionCache } from "../../lib/auth.mjs";
 import { resetPatientRecordsForTests } from "../../lib/patient-messaging.mjs";
 import { resetNumberInventoryForTests } from "../../lib/number-inventory.mjs";
@@ -62,19 +61,11 @@ export async function saveTelnyxSettings(patch = {}, viewer = null) {
     viewer ?? (await defaultViewer(patch?.agentId || "agt_maya")),
   );
 }
-export { listFaxes } from "../../lib/fax-store.mjs";
 export {
   refreshTestRun,
   startTestRun,
   stopTestRun,
 } from "../../lib/test-runs.mjs";
-export {
-  sendOutboundFax,
-  handleFaxWebhook,
-  reviewFax,
-  readFaxMedia,
-  injectDemoFax,
-} from "../../lib/faxes.mjs";
 export {
   sendClinicianMessage,
   sendPatientMessage,
@@ -178,7 +169,6 @@ export async function resetRuntimeForTests() {
   }
   await closeApp();
   clearDemoTimers();
-  invalidateFaxesCache();
   clearUserSessionCache();
   forgetViewers();
   resetTestRunStateForTests();
@@ -208,7 +198,6 @@ export async function resetRuntimeForTests() {
     await sql(`delete from ${table}`).catch(() => {});
   }
   await sql("update center_version set version = 0 where id = 'main'").catch(() => {});
-  await sql("delete from referral_faxes").catch(() => {});
   await sql("delete from messages").catch(() => {});
   await sql("delete from message_threads").catch(() => {});
   await resetPatientRecordsForTests();
@@ -446,7 +435,6 @@ export function scopeStateForViewer(state, viewer, { light = false } = {}) {
   if (scope.scope !== "own") {
     const empty = {
       ...state,
-      faxes: [],
       snapshot: {
         agents: [],
         queues: [],
@@ -532,8 +520,7 @@ export function scopeStateForViewer(state, viewer, { light = false } = {}) {
       })),
     },
   };
-  const payload = { ...scoped, faxes: [] };
-  return light ? lightenState(payload) : payload;
+  return light ? lightenState(scoped) : scoped;
 }
 
 export function lightenState(state) {

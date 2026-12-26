@@ -306,7 +306,7 @@ test("one-way static guard: Center background work is downward and ensureAlarm s
     path.join(REPO, "lib/center/edge/center-actor.ts"),
     "utf8",
   );
-  const callMap = readFileSync(path.join(REPO, "golive/CALL-MAP.md"), "utf8");
+  const callMap = readFileSync(path.join(REPO, "docs/CALL-MAP.md"), "utf8");
 
   // Sender is higher than Center: Sender awaits Center.background and
   // Center.backgroundResult; the reverse wait is forbidden.

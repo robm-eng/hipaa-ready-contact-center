@@ -116,7 +116,7 @@ async function findCopyVoiceApp() {
     if (named.length > 1) throw copyRules.refuse("more than one contact-center-test voice application found; set SOFTPHONE_COPY_APP_ID");
     app = named[0] || null;
     if (!app) {
-      throw copyRules.refuse("copy voice application contact-center-test not found; set SOFTPHONE_COPY_APP_ID or golive/copy/voice-app.json");
+      throw copyRules.refuse("copy voice application contact-center-test not found; set SOFTPHONE_COPY_APP_ID");
     }
   }
   if (!app?.id) throw copyRules.refuse("copy voice application has no id");
