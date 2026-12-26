@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Softphone browser harness</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; }
+      button { font-size: 15px; padding: 6px 12px; margin: 2px 4px 2px 0; }
+      .row { margin: 8px 0; }
+      #status { margin-top: 12px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Softphone browser harness</h1>
+    <div class="row">
+      <button id="start" type="button">Start phone</button>
+      <button id="takeover" type="button">Use it here</button>
+    </div>
+    <div class="row">
+      <button id="connect" type="button">Connect</button>
+      <button id="disconnect" type="button">Disconnect</button>
+      <button id="mute" type="button">Mute</button>
+      <button id="unmute" type="button">Unmute</button>
+    </div>
+    <div id="status">loading</div>
+    <script type="module">
+      import { SoftphoneClient } from "/lib/softphone-client/v4.mjs";
+
+      const log = [];
+      const mediaCalls = [];
+      const params = new URLSearchParams(location.search);
+      let callTarget = params.get("call") || "call-1";
+
+      function record(s) {
+        const last = log[log.length - 1];
+        if (
+          last &&
+          last.status === s.status &&
+          last.error === s.error &&
+          last.notice === s.notice &&
+          last.callId === s.callId &&
+          last.mic === s.mic &&
+          last.ready === s.ready
+        ) {
+          return;
+        }
+        log.push({
+          at: Date.now(),
+          status: s.status,
+          mic: s.mic,
+          ready: s.ready,
+          error: s.error,
+          notice: s.notice,
+          callId: s.callId,
+        });
+      }
+
+      const client = new SoftphoneClient({
+        agentId: "agt_maya",
+        onCallEnded: () => {},
+      });
+      client.subscribe(record);
+      record(client.getState());
+
+      // Count frames produced by the capture pipeline (before the socket layer).
+      const engineMedia = [];
+      const originalOnMedia = client.engine.onMedia;
+      client.engine.onMedia = (payload, seq, clockMs) => {
+        engineMedia.push({ at: Date.now(), seq, len: payload ? payload.length : 0 });
+        return originalOnMedia(payload, seq, clockMs);
+      };
+
+      const tap = {
+        active: false,
+        timer: null,
+        analyser: null,
+        data: { sampleRate: 0, ctxState: "", currentTime: 0, rmsSeries: [], snapshots: [] },
+        start() {
+          const ctx = client.engine.context;
+          const node = client.engine.playbackNode;
+          if (!ctx || !node) return { ok: false, error: "no playback node" };
+          if (!this.analyser) {
+            this.analyser = ctx.createAnalyser();
+            this.analyser.fftSize = 2048;
+            this.analyser.smoothingTimeConstant = 0;
+            node.connect(this.analyser);
+          }
+          this.data = {
+            sampleRate: ctx.sampleRate,
+            ctxState: ctx.state,
+            currentTime: ctx.currentTime,
+            rmsSeries: [],
+            snapshots: [],
+          };
+          const buf = new Float32Array(this.analyser.fftSize);
+          this.active = true;
+          clearInterval(this.timer);
+          this.timer = setInterval(() => {
+            if (!this.active) return;
+            this.analyser.getFloatTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+            const rms = Math.sqrt(sum / buf.length);
+            const now = Date.now();
+            this.data.sampleRate = ctx.sampleRate;
+            this.data.ctxState = ctx.state;
+            this.data.currentTime = ctx.currentTime;
+            this.data.rmsSeries.push({ at: now, rms });
+            if (rms > 0.01 && this.data.snapshots.length < 80) {
+              this.data.snapshots.push({ at: now, rms, samples: Array.from(buf) });
+            }
+          }, 40);
+          return { ok: true };
+        },
+        stop() {
+          this.active = false;
+          clearInterval(this.timer);
+          this.timer = null;
+          return this.read();
+        },
+        read() {
+          const ctx = client.engine.context;
+          return {
+            ...this.data,
+            sampleRate: ctx?.sampleRate || this.data.sampleRate,
+            ctxState: ctx?.state || "",
+            currentTime: ctx?.currentTime || 0,
+            active: this.active,
+          };
+        },
+      };
+
+      window.H = {
+        get client() {
+          return client;
+        },
+        get log() {
+          return log;
+        },
+        engineMedia,
+        tap,
+        setCallTarget(id) {
+          callTarget = id;
+        },
+        async activate() {
+          return client.activate();
+        },
+        async takeOver() {
+          return client.takeOver();
+        },
+        async connect(id) {
+          return client.connect(id || callTarget);
+        },
+        setActiveCall(id) {
+          return client.setActiveCall(id);
+        },
+        async returnToCall(id) {
+          return client.returnToCall(id);
+        },
+        disconnect() {
+          client.disconnect();
+        },
+        setMuted(on) {
+          return client.setMuted(on);
+        },
+        state() {
+          return client.getState();
+        },
+        stats() {
+          return client.getStats();
+        },
+        level() {
+          return client.getLevel();
+        },
+        clearMediaLog() {
+          engineMedia.length = 0;
+        },
+      };
+
+      document.getElementById("start").addEventListener("click", async () => {
+        await window.H.activate();
+        document.getElementById("status").textContent = client.status;
+      });
+      document.getElementById("takeover").addEventListener("click", async () => {
+        await window.H.takeOver();
+      });
+      document.getElementById("connect").addEventListener("click", async () => {
+        await window.H.connect(callTarget);
+      });
+      document.getElementById("disconnect").addEventListener("click", () => window.H.disconnect());
+      document.getElementById("mute").addEventListener("click", () => window.H.setMuted(true));
+      document.getElementById("unmute").addEventListener("click", () => window.H.setMuted(false));
+      window.H.ready = true;
+    </script>
+  </body>
+</html>

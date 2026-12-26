@@ -1,0 +1,50 @@
+# Test copy SITE manifest (do not deploy to the live function).
+# Registered copy function: site contact-center-test, relay
+# contact-center-test-sound. The database id must be the same as the relay
+# copy's id and is the new, empty SQLDB registered for the copy. Only the
+# voice application id stays open: golive/setup-copy.mjs writes it to
+# golive/copy/voice-app.json and golive/copy/prepare.mjs fills it in.
+[edge_compute]
+func_id = "00000000-0000-4000-8000-000000000011"
+func_name = "contact-center-test"
+
+[storage.sqldb.DB]
+id = "00000000-0000-4000-8000-000000000013"
+
+[env_vars]
+# Public addresses of the copy, not the live ones. Organization secrets may
+# still inject SOFTPHONE_RELAY_URL / SOFTPHONE_APP_URL with live addresses;
+# the program prefers CENTER_RELAY_URL from [env_vars] and never reads the
+# old names first, so copy values stay under this other name.
+APP_PUBLIC_URL = "https://contact-center-staging.example.com"
+CENTER_RELAY_URL = "https://audio-relay-staging.example.com"
+CENTER_URL = "https://audio-relay-staging.example.com"
+
+# Copy guard rails. The only allowed numbers are the copy's own number
+# (+12028675303) and the fictional test caller (+12028675302).
+COPY_OF_LIVE = "1"
+COPY_ALLOWED_NUMBERS = "+12028675303,+12028675302"
+COPY_MAX_CALLS = "30"
+COPY_MAX_DOLLARS = "12"
+COPY_MAX_CONCURRENT = "4"
+COPY_MAX_CALL_MINUTES = "5"
+COPY_VERSION = "1"
+
+# Person login is ON for the copy. Both feature switches are settable:
+# "0" is off, "1" is on; keep the same values in relay/telnyx.toml.
+CC_PERSON_LOGIN = "1"
+CC_TRANSFERS = "0"
+CC_BUSY_LINES = "0"
+CC_CALLBACKS = "0"
+
+# The copy has its own voice application, attached to the copy's own number
+# +12028675303 (record which application holds it before moving it and put it
+# back afterwards; see golive/copy/SETUP.md). Point that application's voice
+# webhook at the copy site:
+# https://contact-center-staging.example.com/api/telnyx/voice/webhook
+TELNYX_CONNECTION_ID = "<COPY_VOICE_APP_ID>"
+TELNYX_FROM_NUMBER = "+12028675303"
+
+# Recording stays OFF on the copy: no CC_RECORDING_* values and no
+# CC_FEATURE_RECORDING. A copy may record only after it has its own bucket,
+# supplied separately as COPY_RECORDING_BUCKET in [env_vars] (never a secret).

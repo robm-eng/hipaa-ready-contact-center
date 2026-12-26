@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Softphone proof</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; margin: 24px; max-width: 560px; }
+    #status { font-weight: 600; margin-bottom: 12px; }
+    #muteBtn { font-size: 16px; padding: 10px 18px; }
+    #level { margin-top: 12px; color: #444; }
+    .err { color: #a00; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Softphone proof</h1>
+  <div id="status">starting…</div>
+  <button id="muteBtn" type="button">Mute</button>
+  <div id="level"></div>
+  <div id="errors" class="err"></div>
+  <script type="module" src="/page.js"></script>
+</body>
+</html>

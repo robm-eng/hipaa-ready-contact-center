@@ -1,0 +1,539 @@
+/* Reports layout only. Colors, type and corners come from the shared
+   design tokens and workspace classes. */
+
+/* Title left, period and export at the title's right. Both views use the
+   same grid so the table and toolbar share one right edge. */
+.cc main:has(> .reports:not(.reports-list)),
+.cc main:has(> .reports.reports-list) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 24px;
+  width: min(100%, 1288px);
+  margin-inline: auto;
+}
+
+.cc main:has(> .reports:not(.reports-list)) > .page-head,
+.cc main:has(> .reports.reports-list) > .page-head {
+  display: contents;
+}
+
+.cc main:has(> .reports:not(.reports-list)) > .page-head > h1 {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  min-height: 32px;
+  margin: 0;
+}
+
+/* The list view renders its own heading as the page title. */
+.cc main:has(> .reports.reports-list) > .page-head {
+  display: none;
+}
+
+.cc main:has(> .reports:not(.reports-list)) > .reports,
+.cc main:has(> .reports.reports-list) > .reports {
+  display: contents;
+}
+
+/* Summary view: toolbar sits at the title's right; everything else spans
+   the full content column. */
+.cc main:has(> .reports:not(.reports-list)) > .reports > .reports-toolbar {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+}
+
+.cc main:has(> .reports:not(.reports-list)) > .reports > :not(.reports-toolbar) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* List view: its heading is the title, the toolbar sits at its right. */
+.cc .reports-list > .reports-list-title {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  min-height: 32px;
+  margin: 0;
+}
+
+.cc .reports-list > .reports-toolbar {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.cc .reports-list > :not(.reports-list-title, .reports-toolbar) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.cc .reports-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.cc .reports-toolbar > .line:empty {
+  display: none;
+}
+
+.cc .reports-toolbar select {
+  width: auto;
+}
+
+.cc .reports-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 5px 13px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+.cc .reports-export:hover {
+  border-color: var(--control-edge-hover);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Summary board: six read-only figures on the pale blue band. */
+.cc .board.reports-board {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 20px calc(var(--gutter) * -1) 0;
+  padding: 16px var(--gutter) 18px;
+}
+
+.cc .board.reports-board .figures > * {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 16px 0;
+}
+
+.cc .board.reports-board .figures > :first-child {
+  padding-left: 0;
+}
+
+.cc .board.reports-board .figures > :last-child {
+  padding-right: 0;
+}
+
+.cc .reports .section {
+  padding: 24px 0 0;
+}
+
+/* Calls by line chart, in the waiting-chart look: one row per line on a
+   shared axis with hairline grid lines and tabular numbers. */
+.cc .rchart-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cc .rchart-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cc .rchart-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.cc .rchart-key.answered,
+.cc .rchart-bar > .answered {
+  background: var(--accent);
+}
+
+.cc .rchart-key.missed,
+.cc .rchart-bar > .missed {
+  background: var(--slate);
+}
+
+.cc .rchart-head,
+.cc .rchart-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 64px 64px;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.cc .rchart-head {
+  padding-bottom: 4px;
+}
+
+.cc .rchart-head-line,
+.cc .rchart-head-num {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.cc .rchart-head-num {
+  text-align: right;
+}
+
+.cc .rchart-axis {
+  position: relative;
+  height: 22px;
+}
+
+.cc .rchart-ticks {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 16px;
+}
+
+.cc .rchart-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc .rchart-ticks span:first-child {
+  transform: none;
+}
+
+.cc .rchart-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.cc .rchart-row {
+  min-height: 48px;
+  border-top: 1px solid var(--hairline);
+}
+
+.cc .rchart-name {
+  padding-right: 12px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.cc .rchart-plot {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.cc .rchart-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hairline);
+  transform: translateX(-0.5px);
+}
+
+.cc .rchart-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 14px;
+}
+
+.cc .rchart-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.cc .rchart-num {
+  color: var(--ink);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc .rchart-num b {
+  font-weight: 500;
+}
+
+.cc .rchart-num small {
+  display: none;
+}
+
+/* Tables */
+.cc .reports-table-wrap {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cc .reports-table-wrap table {
+  min-width: 680px;
+}
+
+.cc .reports .halves .reports-sticky table {
+  min-width: 480px;
+}
+
+.cc .reports table tbody th {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* Sticky first column while narrow tables scroll sideways. */
+.cc .reports-sticky :is(thead th:first-child, tbody th) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.cc .reports .reports-total th {
+  font-weight: 500;
+}
+
+.cc .reports .reports-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.cc .reports .reports-loading {
+  padding: 28px 0;
+  min-height: 0;
+}
+
+.cc .reports .reports-forbidden {
+  padding: 20px 0;
+  color: var(--ink);
+}
+
+.cc .reports > .notice {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+}
+
+.cc .reports .reports-empty {
+  padding-top: 28px;
+}
+
+.cc .reports-list .reports-note {
+  margin: 0 0 14px;
+}
+
+.cc .reports-count {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 20px 0 12px;
+}
+
+.cc .reports-count strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cc .reports-pager {
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.cc .reports-list .reports-table-wrap table {
+  min-width: 820px;
+}
+
+/* Keep a clear gap between a number column and the text column after it. */
+.cc .reports-list table :is(th, td).num + :is(th, td) {
+  padding-left: 12px;
+}
+
+/* Open call lines up with the table's right edge. */
+.cc .reports-list table :is(th, td):last-child {
+  text-align: right;
+  padding-right: 6px;
+}
+
+/* Right-align digits inside the button's press area without shifting them. */
+.cc .reports .num button.rowlink {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* Keep the last number and its focus ring clear of the scroll wrapper edge. */
+.cc .reports :is(th, td).num:last-child {
+  padding-right: 6px;
+}
+
+/* Outcomes is two short columns; it fills its half of the row. */
+.cc .reports-outcomes {
+  width: 100%;
+}
+
+.cc .reports-outcomes table {
+  min-width: 0;
+}
+
+@container sheet (max-width: 1000px) {
+  .cc .board.reports-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cc .board.reports-board .figures > * {
+    padding: 12px 14px;
+  }
+  .cc .board.reports-board .figures > :nth-child(-n + 3) {
+    padding-top: 2px;
+  }
+  .cc .board.reports-board .figures > :nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cc .board.reports-board .figures > :nth-child(3n) {
+    padding-right: 0;
+  }
+  .cc .board.reports-board .figures > :nth-child(n + 4) {
+    border-top: 1px solid var(--board-line);
+  }
+}
+
+@container sheet (max-width: 760px) {
+  .cc .board.reports-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cc .board.reports-board .figures > * {
+    padding: 10px 12px 12px;
+  }
+  .cc .board.reports-board .figures > :nth-child(-n + 2) {
+    padding-top: 2px;
+  }
+  .cc .board.reports-board .figures > :nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cc .board.reports-board .figures > :nth-child(even) {
+    padding-right: 0;
+    border-left: 1px solid var(--board-line);
+  }
+  .cc .board.reports-board .figures > :nth-child(n + 3) {
+    border-top: 1px solid var(--board-line);
+  }
+
+  .cc .rchart-head {
+    display: none;
+  }
+  .cc .rchart-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 10px;
+    row-gap: 6px;
+    min-height: 0;
+    padding: 10px 0 12px;
+  }
+  .cc .rchart-name {
+    grid-column: 1;
+    grid-row: 1;
+    padding-right: 0;
+  }
+  .cc .rchart-num {
+    grid-row: 1;
+    align-self: center;
+    font-size: 12.5px;
+  }
+  .cc .rchart-num.answered {
+    grid-column: 2;
+  }
+  .cc .rchart-num.missed {
+    grid-column: 3;
+  }
+  .cc .rchart-num small {
+    display: inline;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .cc .rchart-plot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 14px;
+  }
+}
+
+@container sheet (max-width: 700px) {
+  .cc main:has(> .reports:not(.reports-list)),
+  .cc main:has(> .reports.reports-list) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc main:has(> .reports:not(.reports-list)) > .page-head > h1 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cc main:has(> .reports:not(.reports-list)) > .reports > .reports-toolbar {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    align-items: flex-start;
+    margin-top: 8px;
+  }
+  .cc .reports-list > .reports-list-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cc .reports-list > .reports-toolbar {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+}
+
+@container app (max-width: 440px) {
+  /* :not() doubled to outrank the shared button rules for touch width. */
+  .cc .reports :is(select, a.reports-export, button) {
+    min-height: 44px;
+  }
+  .cc .reports :is(button.rowlink, button.text):not(:disabled):not(:disabled) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .cc .reports .reports-toolbar {
+    gap: 8px;
+  }
+  .cc .reports .reports-toolbar > .line {
+    gap: 8px 10px;
+  }
+  .cc main:has(> .reports:not(.reports-list)) > .reports > .reports-toolbar .line > .quiet {
+    flex-basis: 100%;
+  }
+  .cc .rchart-legend {
+    gap: 10px;
+  }
+}

@@ -1,0 +1,2757 @@
+/* Contact center workspace. Tokens and the look's rules live in
+   app/design-system.css. Primitives for the parked evaluation screens live in
+   app/globals.css. */
+
+.cc {
+  container: app / inline-size;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 13px/1.45 var(--font-ui);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.cc *,
+.cc *::before,
+.cc *::after {
+  min-width: 0;
+}
+.cc [hidden] {
+  display: none !important;
+}
+.cc .skip {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 30;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cc .skip:focus {
+  top: 10px;
+}
+.cc.splash {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100dvh;
+  padding: 0;
+  background: var(--paper);
+}
+.cc .splash-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 12px;
+  background: var(--navy);
+  color: #ffffff;
+}
+.cc .splash-rail strong {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.cc .splash-body {
+  container: sheet / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 48px clamp(24px, 6vw, 72px) 48px;
+}
+.cc .splash-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin-block: auto;
+}
+@media (max-width: 860px) {
+  .cc.splash {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .cc .splash-rail {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--navy-line);
+  }
+  .cc .splash-body {
+    padding: 28px 16px 36px;
+  }
+}
+
+/* Frame: edge-to-edge regions meeting at hairlines, no outer margin or radius */
+.cc .frame {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  height: 100dvh;
+}
+.cc .side {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 0 12px;
+  background: var(--navy);
+  color: #ffffff;
+  --focus: #9ab2ff;
+  overflow: hidden;
+}
+.cc .side-head {
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--navy-line);
+}
+.cc .sheet {
+  container: sheet / inline-size;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
+  overflow: hidden;
+}
+.cc main {
+  flex: 1;
+  width: 100%;
+  padding: var(--gutter);
+  overflow-y: auto;
+}
+.cc main.flush {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.cc main > :not(.fill, .panes, .callbar, .notice) {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.cc main > h1:not(.sr-only) {
+  margin-bottom: 24px;
+}
+.cc .fill {
+  display: flex;
+  flex: 1;
+}
+
+/* Shared layout helpers */
+.cc .line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cc .between {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cc .stackform {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.cc .stackform > button {
+  align-self: flex-start;
+}
+
+/* Sidebar */
+.cc .product {
+  display: block;
+  margin-bottom: 12px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.cc .me {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 0;
+}
+.cc .me-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.cc .me-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cc .me-role {
+  color: var(--navy-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cc .me-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.cc .me select {
+  min-height: var(--control-h);
+  padding: 3px 22px 3px 8px;
+  background-position: right 7px center;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cc .me-controls > select,
+.cc .me-controls > .presence {
+  width: 100%;
+}
+.cc .me strong {
+  padding-inline: 0;
+  color: #ffffff;
+  font-weight: 500;
+}
+.cc .presence {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+}
+.cc .presence::before {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.cc .me .presence select {
+  padding-left: 25px;
+}
+.cc nav:not(.sidelist) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+}
+.cc nav:not(.sidelist) a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 0;
+  color: var(--navy-text);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur), color var(--dur);
+}
+.cc nav:not(.sidelist) a svg {
+  flex: none;
+}
+.cc nav:not(.sidelist) a:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+.cc nav:not(.sidelist) a[aria-current] {
+  background: var(--navy-active);
+  box-shadow: inset 3px 0 0 var(--navy-bar);
+  color: #ffffff;
+  font-weight: 600;
+}
+.cc .worklist {
+  flex: 1;
+  margin: 0;
+  padding: 2px 20px 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: #ffffff;
+  font-size: 13px;
+}
+.cc .bar-row :is(a, .bar-hint) {
+  color: inherit;
+}
+.cc .worklist .section {
+  padding: 14px 0 10px;
+}
+.cc .worklist .section-head {
+  margin-bottom: 4px;
+}
+.cc .worklist h2 {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cc .worklist :is(select, input, button) {
+  font-size: 13px;
+}
+.cc .item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 0 10px;
+}
+.cc .item .line {
+  margin-top: 6px;
+}
+.cc .demo select {
+  margin-bottom: 6px;
+  padding-inline: 9px 24px;
+  background-position: right 8px center;
+  font-size: 12.5px;
+}
+.cc .demo button {
+  width: 100%;
+}
+.cc .side footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px 0;
+  border-top: 1px solid var(--navy-line);
+  color: var(--navy-muted);
+  font-size: 12px;
+}
+.cc .foot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cc .side footer strong {
+  color: #ffffff;
+  font-weight: 500;
+}
+.cc .side footer :is(a, button.text) {
+  color: var(--navy-muted);
+  font-size: 12px;
+}
+.cc .section-head > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.cc .side footer button.text:not(:disabled),
+.cc .side button.text:not(:disabled),
+.cc .side .section-head > a {
+  color: var(--navy-muted);
+}
+.cc .side footer :is(a, button.text:not(:disabled)):hover,
+.cc .side .section-head > a:hover,
+.cc .side button.text:not(:disabled):hover {
+  color: #ffffff;
+}
+.cc .foot-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cc .foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.cc footer select {
+  width: auto;
+  min-height: var(--control-h);
+  padding: 2px 22px 2px 7px;
+  background-position: right 6px center;
+}
+.cc .side select {
+  border-color: var(--navy-edge);
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%23a9b5cc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5'/%3E%3C/svg%3E");
+  color: #ffffff;
+}
+.cc .side select:hover:not(:disabled, :focus) {
+  border-color: #5a70a0;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.cc .side select:focus {
+  border-color: var(--navy-bar);
+}
+.cc .side select:disabled {
+  border-color: var(--navy-edge);
+  background-color: transparent;
+  color: var(--navy-muted);
+}
+.cc .side option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.cc .side .presence.on {
+  --dot: #5fcb8f;
+}
+.cc .side .presence.off {
+  --dot: #e6b35e;
+}
+.cc .side label {
+  color: var(--navy-muted);
+}
+.cc .side .worklist :is(p, .quiet, small) {
+  color: var(--navy-muted);
+}
+.cc .side .item strong {
+  color: #ffffff;
+  font-weight: 500;
+}
+.cc .side .worklist :is(input, textarea) {
+  border-color: var(--navy-edge);
+  background-color: transparent;
+  color: #ffffff;
+}
+.cc .side .worklist :is(input, textarea):hover:not(:disabled, :read-only) {
+  border-color: #5a70a0;
+}
+.cc .side .worklist button:not(.text) {
+  border-color: var(--navy-edge);
+  background: transparent;
+  color: #ffffff;
+}
+.cc .side .worklist button:not(.text):hover:not(:disabled) {
+  border-color: #5a70a0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+.cc .side .worklist button.primary {
+  border-color: var(--navy-bar);
+  background: var(--navy-bar);
+  color: var(--navy);
+}
+.cc .side .worklist button.primary:hover:not(:disabled) {
+  border-color: #9ab2ff;
+  background: #9ab2ff;
+  color: var(--navy);
+}
+.cc .side .worklist button:disabled {
+  border-color: var(--navy-edge);
+  background: transparent;
+  color: var(--navy-muted);
+}
+.cc .side .worklist details > summary {
+  color: var(--navy-muted);
+}
+.cc .side .worklist .problem {
+  color: #f0c370;
+}
+.cc .wait-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cc .wait-time.fresh {
+  color: var(--navy-wait-1);
+}
+.cc .wait-time.slow {
+  color: var(--navy-wait-2);
+}
+.cc .wait-time.late {
+  color: var(--navy-wait-3);
+}
+.cc .wait-track {
+  display: block;
+  height: 2px;
+  margin-top: 7px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.cc .wait-track > span {
+  display: block;
+  height: 100%;
+  background: var(--navy-wait-1);
+}
+.cc .waiting-row[data-wait="slow"] .wait-track > span {
+  background: var(--navy-wait-2);
+}
+.cc .waiting-row[data-wait="late"] .wait-track > span {
+  background: var(--navy-wait-3);
+}
+.cc .side .phone-off-line {
+  margin: 10px 0 0;
+  border: 1px solid #6e5420;
+  background: rgba(240, 179, 85, 0.12);
+  color: #f0c370;
+}
+.cc .side .phone-off-line button {
+  border-color: #6e5420;
+  background: transparent;
+  color: #f0c370;
+}
+.cc .side .phone-off-line button:hover:not(:disabled) {
+  border-color: #f0c370;
+  background: rgba(240, 179, 85, 0.16);
+  color: #ffffff;
+}
+
+/* Header of the work surface: the call, then notices */
+.cc .sheet > header {
+  position: relative;
+  z-index: 5;
+}
+.cc .bar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  min-height: 52px;
+  padding: 8px var(--gutter);
+}
+.cc .callbar {
+  position: relative;
+  color: var(--on);
+  --on: #ffffff;
+  --focus: var(--on);
+  --dot: var(--on);
+  transition: background-color var(--dur-call);
+}
+.cc .callbar:not(.idle) {
+  background: var(--field);
+}
+.cc .callbar.idle {
+  --field: var(--paper);
+  --on: var(--ink);
+  --focus: var(--accent);
+  --dot: var(--faint);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--ink);
+}
+.cc .callbar.ringing {
+  --field: var(--field-ringing);
+}
+.cc .callbar.dialing {
+  --field: var(--field-dialing);
+}
+.cc .callbar.live {
+  --field: var(--field-live);
+}
+.cc .callbar.held {
+  --field: var(--field-held);
+}
+.cc .callbar.wrap {
+  --field: var(--field-wrap);
+}
+.cc .callbar.listen {
+  --field: var(--field-listen);
+}
+.cc .callbar a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The 96px call band: state block, name and reason, facts, controls */
+.cc .call-band {
+  display: grid;
+  grid-template-columns: 148px minmax(220px, 1fr) auto auto;
+  grid-template-areas: "state who facts actions";
+  align-items: center;
+  column-gap: 16px;
+  min-height: 96px;
+  padding: 0 var(--gutter) 0 0;
+}
+.cc .call-band > .bar-state {
+  grid-area: state;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  grid-template-rows: 18px auto;
+  align-content: center;
+  column-gap: 7px;
+  row-gap: 5px;
+  padding: 0 12px 0 16px;
+  background: color-mix(in srgb, var(--field) 72%, #000);
+  font-weight: 500;
+}
+.cc .call-band > .bar-state::before {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
+}
+.cc .call-band > .bar-state > span[role="status"] {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cc .call-band > .bar-state time {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cc .call-band > .bar-big {
+  grid-area: who;
+  min-width: 0;
+}
+.cc .bar-big h2 {
+  color: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cc .bar-reason {
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cc .bar-big .bar-hint {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cc .call-band > .bar-facts {
+  grid-area: facts;
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+}
+.cc .bar-facts > div {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+.cc .bar-facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.cc .bar-facts > div:last-child {
+  padding-right: 0;
+}
+.cc .bar-facts dt {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.cc .bar-facts dd {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cc .call-band > .bar-actions {
+  grid-area: actions;
+  flex-wrap: nowrap;
+  margin-left: 0;
+}
+.cc .call-band > .bar-actions button {
+  flex: none;
+}
+.cc .call-strip {
+  display: flex;
+  height: 4px;
+}
+.cc .call-strip > span {
+  display: block;
+  height: 100%;
+}
+.cc .strip-waited {
+  background: color-mix(in srgb, var(--field) 45%, #ffffff);
+}
+.cc .strip-talking {
+  background: var(--field);
+}
+.cc .bar-state {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+}
+.cc .bar-state time {
+  font-weight: 400;
+}
+.cc .callbar:not(.idle) > .bar-row {
+  min-height: 64px;
+  padding: 10px var(--gutter);
+}
+.cc .callbar:not(.idle) > .bar-row .bar-state {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cc .callbar:not(.idle) > .bar-row .bar-state time {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cc .bar-who {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cc .bar-who strong {
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cc .callbar:not(.idle) .bar-who span,
+.cc .callbar:not(.idle) > .bar-row .bar-hint {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+}
+.cc .bar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.cc .bar-today {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 0 0 auto;
+}
+.cc .bar-today div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.cc .bar-today dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cc .bar-today dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cc .callbar .bar-actions button {
+  min-height: 36px;
+  padding-inline: 8px;
+  gap: 5px;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cc .callbar .bar-actions svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.cc .callbar .bar-actions button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.cc .callbar .bar-actions button:is([aria-pressed="true"], [aria-expanded="true"], .answer),
+.cc .callbar .bar-actions button:is([aria-pressed="true"], [aria-expanded="true"], .answer):hover:not(:disabled) {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--field);
+}
+.cc .callbar .bar-actions button.hangup {
+  border-color: var(--hangup);
+  background: var(--hangup);
+  color: #ffffff;
+}
+.cc .callbar .bar-actions button.hangup:hover:not(:disabled) {
+  border-color: var(--hangup-hover);
+  background: var(--hangup-hover);
+  color: #ffffff;
+}
+.cc .callbar .bar-actions button:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: color-mix(in srgb, var(--on) 55%, transparent);
+}
+.cc .hangup svg {
+  transform: rotate(135deg);
+}
+.cc .callbar > .bar-panel {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 16px;
+  width: 460px;
+  max-height: min(560px, 70dvh);
+  margin-top: 6px;
+}
+.cc .callbar > .bar-panel.keys {
+  width: 264px;
+}
+.cc .transfer,
+.cc .tones,
+.cc .tones-send {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cc .keys:not(.bar-panel) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 232px;
+}
+.cc .keys .keys button {
+  min-height: 42px;
+  font-size: 17px;
+}
+.cc .pick {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.cc .transfer .pick {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  gap: 0 11px;
+  margin-inline: -8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+}
+.cc .transfer .pick:hover {
+  background: var(--fill);
+}
+.cc .transfer .pick > input {
+  grid-row: 1 / span 2;
+}
+.cc .transfer .pick > span:first-of-type {
+  font-weight: 500;
+}
+.cc .transfer .pick .quiet {
+  grid-column: 2;
+  font-size: 13px;
+}
+.cc .transfer .pick .end {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  text-align: right;
+}
+.cc .pick:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+.cc .ringer-panel {
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.cc .ringer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.cc .ringer-row label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.cc .ringer-row input[type="range"] {
+  width: 120px;
+  min-height: 28px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.cc .ringer-row select {
+  width: auto;
+}
+/* My work: the customer reads like a document, details sit beside it */
+.cc .panes {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.cc .panes.three {
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
+}
+.cc .compact .panes {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cc .compact .aside {
+  display: none;
+}
+.cc .center {
+  width: 100%;
+  max-width: 860px;
+  padding: var(--gutter);
+}
+.cc .center > :is(.section, .notes) + :is(.section, .notes) {
+  margin-top: 24px;
+}
+.cc .aside {
+  padding: var(--gutter);
+  border-left: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.cc .aside .section + .section {
+  margin-top: 24px;
+}
+.cc .reason {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cc .phone-number {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cc .notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.cc .notes > label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cc .notes textarea {
+  min-height: 220px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.cc .notes > small {
+  margin-top: 8px;
+}
+.cc .notes > button {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+.cc .outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.cc .outcomes legend {
+  float: left;
+  width: 100%;
+  padding-bottom: 8px;
+}
+.cc .outcomes .pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 5px 12px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+.cc .outcomes .pick:hover {
+  border-color: var(--control-edge-hover);
+  color: var(--ink);
+}
+.cc .outcomes .pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.cc .outcomes .pick:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cc .outcomes .pick:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cc details:not(.record) > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.cc .log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cc .log li {
+  padding: 6px 0 10px;
+}
+.cc .log p {
+  margin-top: 4px;
+  color: var(--ink);
+}
+.cc .prev li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+.cc .prev li:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+.cc .prev li > strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.cc .prev li > .prev-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cc .prev li > p {
+  grid-column: 1 / -1;
+}
+
+/* Dialer */
+.cc .dialer form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cc .dial-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.cc .dial-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .dial-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cc .dial-box {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  transition: background-color var(--dur);
+}
+.cc .dial-box:hover {
+  background: var(--fill-2);
+}
+.cc .dial-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cc .dial-prefix {
+  flex: none;
+  padding-left: 14px;
+  padding-right: 5px;
+  color: var(--muted);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+.cc .dial-box input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.cc .dial-box.has-prefix input {
+  padding-left: 0;
+}
+.cc .dial-box input:is(:hover, :focus, :focus-visible) {
+  background: transparent;
+  outline: none;
+}
+.cc .dial-line button {
+  flex-shrink: 0;
+  min-width: var(--control-h);
+}
+.cc .dial-line .primary {
+  min-width: 84px;
+}
+.cc .dial-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 2.9em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cc .dial-help.ready {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cc .dial-help.wrong {
+  color: var(--danger);
+}
+.cc .dial-suggest {
+  min-height: 28px;
+  padding: 2px 10px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cc .dial-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 24px;
+  margin-top: 4px;
+}
+.cc .dial-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 232px;
+}
+.cc .dial-keys button {
+  flex-direction: column;
+  gap: 0;
+  min-height: 48px;
+  padding: 4px 6px;
+  line-height: 1.05;
+}
+.cc .dial-digit {
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cc .dial-letters {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.cc .dial-delete {
+  font-size: 18px;
+  line-height: 1;
+}
+.cc .dial-side-title {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-height: 252px;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+.cc .contacts button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  justify-items: start;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+.cc .contacts button:first-child {
+  border-top: 0;
+}
+.cc .contacts button > span:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+.cc .contacts button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--hairline);
+  background: var(--fill);
+}
+.cc .contacts .quiet {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cc .dial-note {
+  margin-top: 2px;
+  font-size: 13px;
+}
+@container app (max-width: 640px) {
+  .cc .dial-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc .dial-keys {
+    margin-inline: auto;
+  }
+  .cc .dial-help {
+    min-height: 4.35em;
+  }
+  .cc .contacts {
+    max-height: 216px;
+  }
+  .cc .contacts button {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+  }
+  .cc .contacts button .quiet {
+    grid-column: 2;
+    text-align: right;
+  }
+}
+
+/* Your day */
+.cc .day {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 56px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+.cc .day span {
+  flex: 0 1 12px;
+  border-radius: 1px;
+}
+.cc .day .inbound,
+.cc .day-key .inbound::before {
+  background: var(--accent);
+}
+.cc .day .outbound,
+.cc .day-key .outbound::before {
+  background: var(--slate);
+}
+.cc .day-key {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cc .day-key span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 1px;
+}
+
+/* Queue waits on Supervisor */
+.cc .wait {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+.cc .wait time {
+  color: var(--wait, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.cc .wait.fresh {
+  --wait: var(--accent);
+}
+.cc .wait.slow {
+  --wait: var(--warn);
+}
+.cc .wait.late {
+  --wait: var(--danger);
+}
+.cc .wait-bar {
+  display: block;
+  flex: none;
+  width: 64px;
+  height: 4px;
+  background: var(--fill);
+}
+.cc .wait-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--wait);
+}
+
+/* Waiting now: one row per line on a shared time axis, no animation */
+.cc .wn-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.cc .wn-head,
+.cc .wn-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+}
+.cc .wn-head {
+  padding-bottom: 4px;
+}
+.cc .wn-axis {
+  position: relative;
+  height: 40px;
+}
+.cc .wn-over-label {
+  position: absolute;
+  top: 2px;
+  padding-left: 5px;
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.cc .wn-ticks {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 16px;
+}
+.cc .wn-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cc .wn-ticks span:first-child {
+  transform: none;
+}
+.cc .wn-ticks span:last-child {
+  transform: translateX(-100%);
+}
+.cc .wn-row {
+  height: 52px;
+  border-top: 1px solid var(--hairline);
+}
+.cc .wn-line {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  font-size: 13px;
+}
+.cc .wn-plot {
+  position: relative;
+  height: 52px;
+}
+.cc .wn-over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--over-tint);
+}
+.cc .wn-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hairline);
+  transform: translateX(-0.5px);
+}
+.cc .wn-dot {
+  position: absolute;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: light-dark(
+    var(--line-color, var(--slate)),
+    var(--line-ink, var(--line-color, var(--slate)))
+  );
+  transform: translateX(-50%);
+}
+.cc .wn-label {
+  position: absolute;
+  z-index: 1;
+  padding: 0 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cc .wn-label.over {
+  background: var(--over-tint);
+}
+.cc .wn-list {
+  display: none;
+}
+.cc .wn-list-line {
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+.cc .wn-list-line:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+.cc .wn-list-name {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.cc .wn-list-caller {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding-left: 11px;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.cc .wn-list-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  background: var(--fill);
+}
+.cc .wn-list-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.cc .wn-list-bar > span.slow {
+  background: var(--warn);
+}
+.cc .wn-list-bar > span.late {
+  background: var(--danger);
+}
+.cc .wn-list-time {
+  min-width: 34px;
+  color: var(--ink);
+  font-size: 12px;
+  text-align: right;
+}
+.cc .wn-list-time.slow {
+  color: var(--warn);
+}
+.cc .wn-list-time.late {
+  color: var(--danger);
+}
+.cc .wn-list-none {
+  display: block;
+  padding-left: 11px;
+  font-size: 12.5px;
+}
+@container sheet (max-width: 560px) {
+  .cc .wn-scroll {
+    display: none;
+  }
+  .cc .wn-list {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.cc .aside td {
+  padding-block: 5px;
+  border: 0;
+}
+
+/* Supervisor and history */
+.cc main > div:has(> .board) {
+  max-width: none;
+  margin-inline: 0;
+}
+.cc .board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(240px, 1.5fr);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 16px var(--gutter) 18px;
+  border-bottom: 1px solid var(--board-line);
+  background: var(--board-bg);
+  color: var(--board-ink);
+}
+.cc .staff-now {
+  padding: 2px 0 0 16px;
+  border-left: 1px solid var(--board-line);
+}
+.cc .staff-now h2 {
+  margin: 0;
+  color: var(--board-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.cc .staff-bar {
+  display: flex;
+  height: 10px;
+  margin-top: 8px;
+  background: var(--board-line);
+}
+.cc .staff-seg {
+  display: block;
+  height: 100%;
+}
+.cc .staff-seg.available,
+.cc .staff-key.available {
+  background: var(--ok);
+}
+.cc .staff-seg.busy,
+.cc .staff-key.busy {
+  background: var(--board-ink);
+}
+.cc .staff-seg.away,
+.cc .staff-key.away,
+.cc .staff-seg.break,
+.cc .staff-key.break {
+  background: var(--slate);
+}
+.cc .staff-seg.offline,
+.cc .staff-key.offline {
+  background: var(--faint);
+}
+.cc .staff-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--board-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.cc .staff-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cc .staff-legend strong {
+  color: var(--board-ink);
+  font-weight: 600;
+}
+.cc .staff-key {
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+.cc .board-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0 32px;
+  padding-top: 24px;
+}
+.cc .board-cols.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cc .board-cols > .section {
+  padding-top: 0;
+}
+.cc .halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 56px;
+}
+.cc main > div > .section,
+.cc .halves .section {
+  padding: 24px 0 0;
+}
+.cc main > div:not(.fill) > .section:first-child,
+.cc main > div:not(.fill) > .halves:first-child .section:first-child,
+.cc main > .halves > .section,
+.cc main > .halves > div > .section:first-child {
+  padding-top: 0;
+}
+.cc .bar-actions > a {
+  margin-inline: 8px;
+}
+.cc .filters {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.cc .filters > * {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+}
+.cc .filters > select {
+  flex-basis: 216px;
+}
+.cc .filters > [type="search"] {
+  flex: 1 1 180px;
+  min-width: 120px;
+}
+.cc .filters select {
+  max-width: 200px;
+}
+.cc .record-head,
+.cc .record > summary {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1.3fr 1.1fr 1.3fr 64px;
+  align-items: center;
+  gap: 12px;
+}
+.cc .record-head {
+  padding: 7px 8px;
+  border-bottom: 2px solid var(--table-rule);
+  background: var(--paper);
+  color: var(--table-head-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cc .record {
+  border-top: 1px solid var(--hairline);
+}
+.cc .record-head + .record {
+  border-top: 0;
+}
+.cc .record > summary {
+  min-height: 36px;
+  padding: 6px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.cc .record > summary::-webkit-details-marker {
+  display: none;
+}
+.cc .record:is([open], :hover) > summary {
+  background: var(--surface);
+}
+.cc .record > .facts {
+  padding: 12px 8px 24px;
+}
+.cc tr.staff td {
+  padding-block: 8px;
+}
+
+/* Setup and privacy */
+.cc main > .section,
+.cc main > .lines-setup {
+  padding-top: 24px;
+}
+.cc main > .page-head + .section,
+.cc main > .page-head + .lines-setup {
+  padding-top: 0;
+}
+.cc main > .sided.setup {
+  margin-top: 0;
+}
+.cc .setup-body {
+  min-width: 0;
+}
+.cc .setup-body > .section {
+  padding: 24px 0 0;
+}
+.cc .setup-body > .section:first-child {
+  padding-top: 0;
+}
+.cc .setup-auto-ring {
+  margin-top: 16px;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.cc .setup-auto-ring > label {
+  border-top: 0;
+}
+.cc .lines-setup > .section-head {
+  min-height: 32px;
+  margin-bottom: 4px;
+}
+.cc .lines-table tbody tr.line-form-row > td {
+  height: auto;
+  padding: 8px 12px 20px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.cc .lines-table .rowlink[aria-expanded="true"] {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.cc .lines-table + .section {
+  margin-top: 32px;
+}
+.cc .lines-setup > .check {
+  margin: 10px 0 4px;
+}
+.cc .lines-limits {
+  padding-top: 16px;
+}
+.cc .lines-setup .lines-table .line-staff-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cc .lines-setup .lines-table .line-staff-count {
+  color: var(--ink);
+}
+.cc .lines-setup .lines-table .line-staff-names {
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container sheet (min-width: 701px) {
+  .cc .lines-setup .lines-table tbody tr:not(.line-form-row) > td {
+    padding-block: 10px;
+    vertical-align: middle;
+  }
+}
+.cc .phone-system-line {
+  margin: 0;
+}
+.cc .recording-settings .notice {
+  margin-bottom: 12px;
+}
+.cc .recording-settings .field-rows > [role="status"],
+.cc .recording-settings .field-rows > .call-error {
+  padding-left: calc(220px + 16px);
+  font-size: 12px;
+}
+.cc .check-row strong,
+.cc .field-row > strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .check-row .state {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+}
+.cc .check-row p {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 12px;
+}
+.cc .inline-action > label {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .inline-action .control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
+}
+.cc .inline-action .control input {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 6px;
+  font-size: 12px;
+  field-sizing: content;
+}
+.cc .inline-action .control button {
+  flex: 0 0 auto;
+}
+.cc .field-rows > small,
+.cc .field-rows > .problem {
+  padding: 0 0 8px calc(220px + 16px);
+  font-size: 12px;
+}
+.cc .field-rows > .unsaved {
+  padding: 0 0 8px calc(220px + 16px);
+  color: var(--warn);
+}
+.cc .field-rows > .line {
+  padding: 12px 0 0 calc(220px + 16px);
+  border-top: 1px solid var(--hairline);
+}
+.cc .path {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+.cc .path li {
+  padding: 6px 0;
+}
+
+/* Parked evaluation screens */
+.cc .extras > * {
+  max-width: 1200px;
+}
+.cc .extras .banner {
+  margin-bottom: 14px;
+}
+.cc .extras :is(pre, table, .markdown) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.cc .extras .markdown table {
+  display: block;
+}
+.cc .extras :is(th, td) {
+  padding: 7px 9px;
+}
+
+/* Container queries keep the layout right under page zoom as well as on
+   narrow windows. */
+@container sheet (min-width: 1001px) {
+  .cc .call-band > .bar-facts,
+  .cc .call-band > .bar-actions {
+    width: max-content;
+  }
+}
+@container sheet (max-width: 1000px) {
+  .cc .call-band {
+    grid-template-columns: 148px minmax(220px, 1fr) auto;
+    grid-template-areas:
+      "state who actions"
+      "state facts actions";
+    row-gap: 10px;
+    padding-block: 12px;
+  }
+  .cc .call-band > .bar-facts {
+    flex-wrap: wrap;
+    gap: 8px 0;
+  }
+}
+@container sheet (max-width: 860px) {
+  .cc .call-band {
+    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-areas:
+      "state who"
+      "state facts"
+      "actions actions";
+    padding-right: var(--gutter);
+  }
+  .cc .call-band > .bar-actions {
+    flex-wrap: wrap;
+    padding-left: 16px;
+  }
+}
+@container sheet (max-width: 940px) {
+  .cc .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container sheet (max-width: 800px) {
+  .cc .panes,
+  .cc .panes.three,
+  .cc .compact .panes {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .cc .center {
+    max-width: none;
+    padding: var(--gutter);
+  }
+  .cc .aside {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding: var(--gutter);
+    border-top: 1px solid var(--hairline);
+    border-left: 0;
+  }
+}
+/* The webhook address can be longer than a two-column setup box leaves in
+   the control column, so this row gives its label and control full width. */
+.cc .inline-action {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  align-items: start;
+}
+.cc .inline-action > label,
+.cc .inline-action .control {
+  grid-column: 1;
+  grid-row: auto;
+}
+@container sheet (max-width: 560px) {
+  .cc .field-rows > label,
+  .cc .field-rows > .field-row,
+  .cc .field-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    align-items: start;
+  }
+  .cc .field-rows > label > span:first-child,
+  .cc .field-rows > label > small,
+  .cc .field-rows > label:not(.check) > :is(input, select, textarea),
+  .cc .check-row .state,
+  .cc .check-row p,
+  .cc .inline-action > label,
+  .cc .inline-action .control {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cc .field-rows > label.check {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+  }
+  .cc .field-rows > label.check > span {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cc .field-rows > label.check > input {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .cc .field-rows > small,
+  .cc .field-rows > .problem,
+  .cc .field-rows > .unsaved,
+  .cc .field-rows > .line {
+    padding-left: 0;
+  }
+}
+@container sheet (max-width: 900px) {
+  .cc .board-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@container sheet (max-width: 760px) {
+  .cc .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cc .figures > * {
+    padding: 8px 12px 12px;
+  }
+  .cc .figures > :nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cc .figures > :nth-child(even) {
+    padding-right: 0;
+  }
+  .cc .figures > :nth-child(n + 3) {
+    border-top: 1px solid var(--board-line);
+  }
+  .cc .staff-now {
+    grid-column: 1 / -1;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--board-line);
+    border-left: 0;
+  }
+}
+@container sheet (max-width: 700px) {
+  .cc .filters {
+    flex-wrap: wrap;
+  }
+  .cc .record-head {
+    display: none;
+  }
+  .cc .record > summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+  }
+  .cc .record .num {
+    text-align: left;
+  }
+  .cc .bar-row {
+    padding-inline: var(--gutter);
+  }
+  .cc .bar-today {
+    margin-left: 0;
+  }
+  .cc .bar-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .cc .bar-actions button {
+    flex: 1 1 auto;
+  }
+  .cc .call-band {
+    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-areas:
+      "state who"
+      "state facts"
+      "actions actions";
+    padding-right: var(--gutter);
+  }
+  .cc .call-band > .bar-actions {
+    flex-wrap: wrap;
+    padding-left: 16px;
+  }
+  .cc .callbar > .bar-panel,
+  .cc .callbar > .bar-panel.keys {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* A tall transfer panel would push a refusal below the fold, so show it first. */
+  .cc .sheet > .notice.alert {
+    order: -1;
+  }
+  .cc .notice {
+    padding-inline: var(--gutter);
+  }
+  .cc .lines-table,
+  .cc .lines-table tbody,
+  .cc .lines-table tr,
+  .cc .lines-table td {
+    display: block;
+    width: 100%;
+  }
+  .cc .lines-table thead {
+    display: none;
+  }
+  .cc .lines-table tbody tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .cc .lines-table tbody tr:first-child {
+    border-top: 0;
+  }
+  .cc .lines-table td {
+    position: relative;
+    height: auto;
+    min-height: 24px;
+    padding: 3px 0 3px 116px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .cc .lines-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 104px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .cc .lines-table tbody tr.line-form-row {
+    padding: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .cc .lines-table tbody tr.line-form-row > td {
+    padding: 12px;
+    background: var(--surface);
+  }
+  .cc .lines-table tbody tr.line-form-row > td::before {
+    display: none;
+  }
+  .cc .lines-setup .lines-table .line-staff-names {
+    max-width: 100%;
+  }
+}
+@container app (max-width: 860px) {
+  .cc .frame {
+    --gutter: 20px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .cc .side {
+    display: contents;
+  }
+  .cc .side-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid var(--navy-line);
+    background: var(--navy);
+    color: #ffffff;
+  }
+  .cc .product {
+    padding: 0;
+    margin: 0;
+  }
+  .cc .me {
+    margin: 0;
+  }
+  .cc .phone-off-line {
+    grid-column: 1 / -1;
+    margin: 6px 8px 4px;
+  }
+  .cc nav:not(.sidelist) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 0;
+    padding: 0 8px;
+    background: var(--navy);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cc nav:not(.sidelist) a {
+    flex: 0 0 auto;
+  }
+  .cc nav:not(.sidelist) a:focus-visible {
+    outline-offset: -2px;
+  }
+  .cc nav:not(.sidelist) a[aria-current] {
+    box-shadow: inset 0 -3px 0 var(--navy-bar);
+  }
+  .cc .sheet {
+    order: 1;
+    margin: 0;
+    overflow: visible;
+  }
+  .cc main {
+    padding-block: var(--gutter);
+    overflow: visible;
+  }
+  .cc .worklist {
+    order: 2;
+    flex: none;
+    margin: 0;
+    padding: 12px var(--gutter);
+    border-top: 1px solid var(--navy-line);
+    background: var(--navy);
+    font-size: 13px;
+  }
+  .cc .worklist:empty {
+    display: none;
+  }
+  .cc .side footer {
+    order: 3;
+    padding: 12px var(--gutter) 16px;
+    border-top: 1px solid var(--navy-line);
+    background: var(--navy);
+  }
+}
+@container app (max-width: 440px) {
+  .cc .side-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc :is(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"])) {
+    min-height: 44px;
+  }
+  .cc :is(.me select, footer select, .callbar .bar-actions button, .contacts button) {
+    min-height: 44px;
+  }
+  .cc .notice button {
+    min-height: 44px;
+  }
+  .cc nav:not(.sidelist) a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 9px;
+  }
+  .cc nav:not(.sidelist) a svg {
+    display: none;
+  }
+  .cc label.check {
+    min-height: 44px;
+  }
+  .cc .section-head > a,
+  .cc .side .section-head > :is(a, button),
+  .cc .side .worklist button.text,
+  .cc .side footer .foot-actions :is(a, button.text) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .cc .sidelist :is(a, button) {
+    min-height: 44px;
+  }
+  .cc .sheet .lines-table button.rowlink:not(:disabled),
+  .cc .sheet .section-head > button.text:not(:disabled) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .cc .dial-line {
+    flex-wrap: wrap;
+  }
+  .cc .dial-line input {
+    flex: 1 1 60%;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .cc .contacts button {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+  }
+  .cc .inline-action .control {
+    flex-wrap: wrap;
+  }
+}
+@container app (max-width: 600px) {
+  .cc nav:not(.sidelist) a svg {
+    display: none;
+  }
+}
+@container app (max-width: 440px) {
+  .cc nav:not(.sidelist) {
+    padding-inline: 4px;
+  }
+  .cc nav:not(.sidelist) a {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc .callbar.ringing .bar-state::before {
+    animation: ring 1.4s ease-in-out infinite;
+  }
+  @keyframes ring {
+    50% {
+      box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.25);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc * {
+    transition: none !important;
+  }
+}
+
+/* Finishing a call after a reset or session end: call and outcome only */
+.cc .finishing {
+  display: flex;
+  justify-content: center;
+}
+.cc .finishing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 720px;
+}
+.cc .finishing-card .access-finishing {
+  align-self: flex-start;
+  width: auto;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+/* Recording settings, call-stage status, history player */
+.cc .rec-state { display: inline-flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.cc .callbar .bar-actions .rec-state { flex-wrap: nowrap; gap: 6px; }
+.cc .callbar .bar-actions .rec-state .state {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--on) 14%, var(--field));
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cc .recording-history { display: grid; gap: .45rem; justify-items: start; }
+.cc .recording-head { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.cc .recording-history audio { display: block; width: 100%; max-width: 420px; margin: .2rem 0; }
+.cc .transcript { display: grid; gap: .15rem; margin: .4rem 0; padding-left: 1.1rem; }
+.cc .transcript-line {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .35rem;
+  width: 100%;
+  min-height: 0;
+  padding: .2rem .3rem;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cc .transcript-line:hover:not(:disabled) { background: var(--fill); }
+.cc .transcript-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cc .recording-history .quiet { font-size: 13px; }
+
+/* History recording: header, player, two-column transcript list, quiet delete */
+.cc .recording-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 8px 24px;
+  border-top: 1px solid var(--hairline);
+}
+.cc .recording-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+}
+.cc .recording-head strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cc .recording-head .quiet {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.cc .recording-history audio {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: 40px;
+  margin: 0;
+}
+.cc .recording-history > .quiet {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cc .recording-history > .call-error {
+  margin: 0;
+  font-size: 13px;
+}
+.cc .transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+.cc .transcript > li {
+  border-bottom: 1px solid var(--hairline);
+}
+.cc .transcript-line {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  justify-content: stretch;
+  column-gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur);
+}
+.cc .transcript-line:hover:not(:disabled),
+.cc .transcript-line:focus-visible {
+  border-color: transparent;
+  background: var(--surface);
+  color: var(--ink);
+}
+.cc .transcript-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+}
+.cc .transcript-time {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur);
+}
+.cc .transcript-who strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cc .transcript-text {
+  min-width: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.cc .transcript-line:hover .transcript-time,
+.cc .transcript-line:focus-visible .transcript-time {
+  color: var(--accent);
+}
+.cc .recording-actions {
+  width: 100%;
+  margin: 0;
+  padding: 2px 0 0;
+  border-top: 0;
+}
+.cc .recording-delete {
+  border-color: var(--control-edge);
+  background: transparent;
+  color: var(--danger);
+}
+.cc .recording-delete:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Dialogs share the menu dialog; the confirm action for delete is the one
+   filled danger control on the recording screen. */
+.cc .menu-dialog button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.cc .menu-dialog button.danger:hover:not(:disabled) {
+  border-color: var(--danger-hover);
+  background: var(--danger-hover);
+  color: var(--on-danger);
+}
+.cc .menu-dialog button.danger:disabled {
+  border-color: var(--hairline);
+  background: var(--surface);
+  color: var(--muted);
+}
+.cc .menu-dialog .call-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+/* Setup: Call recording form */
+.cc .recording-settings .notice {
+  display: block;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cc .recording-settings .notice strong {
+  display: block;
+  font-weight: 600;
+}
+.cc .recording-settings .notice p {
+  margin: 2px 0 0;
+}
+.cc .recording-settings .field-rows > label.check > input {
+  width: 20px;
+  height: 20px;
+}
+.cc .recording-settings .field-rows > [role="status"] {
+  padding-top: 6px;
+  padding-bottom: 2px;
+}
+.cc .recording-settings .recording-days {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 400;
+}
+.cc .recording-settings .recording-days input {
+  flex: 0 0 auto;
+  width: 5.5em;
+  min-width: 72px;
+  font-size: 13px;
+}
+
+@container sheet (max-width: 560px) {
+  .cc .transcript-line {
+    grid-template-columns: 68px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 10px 0;
+  }
+  .cc .transcript-who strong {
+    font-size: 12.5px;
+  }
+  .cc .recording-history :is(button) {
+    min-height: 44px;
+  }
+  .cc .recording-settings .field-rows > label.check {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 0;
+  }
+  .cc .recording-settings .field-rows > label.check > input {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  .cc .recording-settings .field-rows > label.check > span {
+    line-height: 1.4;
+  }
+  .cc .recording-settings .field-rows :is(input:not([type="checkbox"]), select, button) {
+    min-height: 44px;
+  }
+  .cc .recording-settings .recording-days {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cc .recording-settings .field-rows > [role="status"],
+  .cc .recording-settings .field-rows > .call-error {
+    padding-left: 0;
+  }
+}
+
+/* Phone-width dialog buttons keep the 44px target even inside the app
+   container query that sets 40px form controls. */
+@media (max-width: 560px) {
+  .cc .menu-dialog :is(button, select, input) {
+    min-height: 44px;
+  }
+}
+
+/* Incoming ringer: ruled settings rows in the sheet header and a notice
+   strip with a full-size action. */
+.cc .ringer-panel {
+  padding: 10px var(--gutter) 12px;
+  border-bottom: 1px solid var(--line);
+}
+.cc .ringer-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  max-width: 640px;
+}
+.cc .ringer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: 2px;
+}
+.cc .ringer-head strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cc .ringer-fields {
+  min-width: 0;
+}
+.cc .ringer-fields > label {
+  column-gap: 16px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.cc .ringer-fields > label:not(.check) > input[type="range"] {
+  width: min(220px, 100%);
+  min-height: 24px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.cc .ringer-fields > label:not(.check) > select {
+  width: min(220px, 100%);
+}
+.cc .ringer-fields > label.check > input {
+  width: 18px;
+  height: 18px;
+}
+.cc .ringer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+.cc .ringer-actions small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cc .ringer-notice {
+  padding-block: 8px;
+}
+
+@container sheet (max-width: 560px) {
+  .cc .ringer-fields > label.check {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 0;
+  }
+  .cc .ringer-fields > label.check > input {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  .cc .ringer-fields > label.check > span {
+    line-height: 1.4;
+  }
+  .cc .ringer-fields :is(input:not([type="checkbox"]), select) {
+    min-height: 44px;
+  }
+  .cc .ringer-fields > label:not(.check) > input[type="range"],
+  .cc .ringer-fields > label:not(.check) > select {
+    width: 100%;
+    min-height: 44px;
+  }
+  .cc .ringer-actions button {
+    min-height: 44px;
+  }
+}
+
+/* Phone width: call bar actions, notice buttons and popover controls keep a
+   44px target. */
+@container sheet (max-width: 560px) {
+  .cc .sheet > header .callbar .bar-actions button,
+  .cc .sheet > header .notice button,
+  .cc .sheet .bar-panel :is(button, input, select) {
+    min-height: 44px;
+  }
+  .cc .sheet > header .notice.ringer-notice {
+    padding-block: 10px;
+  }
+}
+
+/* Phone width: the call band is one full-width strip. State row first (dot,
+   state, time), then name and reason, facts in two even columns without side
+   lines, then buttons. Same for connected, incoming, hold, transfer, callback
+   and listening. */
+@container sheet (max-width: 560px) {
+  .cc .call-band {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "state"
+      "who"
+      "facts"
+      "actions";
+    row-gap: 0;
+    column-gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .cc .call-band > .bar-state {
+    grid-area: state;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 9px var(--gutter);
+    background: color-mix(in srgb, var(--field) 72%, #000);
+  }
+  .cc .call-band > .bar-state::before {
+    align-self: center;
+  }
+  .cc .call-band > .bar-state > span[role="status"] {
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .cc .call-band > .bar-state time {
+    margin-left: auto;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .cc .call-band > .bar-big {
+    padding: 12px var(--gutter) 0;
+  }
+  .cc .call-band .bar-big h2 {
+    font-size: 20px;
+  }
+  .cc .call-band > .bar-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 12px var(--gutter) 0;
+  }
+  .cc .call-band .bar-facts > div,
+  .cc .call-band .bar-facts > div:first-child,
+  .cc .call-band .bar-facts > div:last-child {
+    min-width: 0;
+    padding: 0;
+    border-left: 0;
+  }
+  .cc .call-band .bar-facts dt {
+    white-space: normal;
+  }
+  .cc .call-band .bar-facts dd {
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .cc .call-band > .bar-actions {
+    width: 100%;
+    margin-left: 0;
+    padding: 14px var(--gutter);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cc .call-band > .bar-actions button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}
+
+/* Transfer offers can carry a longer state label ("Transfer from Maya
+   Chen"); let it wrap inside the state block instead of running into the
+   caller name. */
+.cc .transfer-screen .call-band > .bar-state {
+  grid-template-rows: auto auto;
+  row-gap: 4px;
+}
+.cc .transfer-screen .call-band > .bar-state > span[role="status"] {
+  white-space: normal;
+  line-height: 1.25;
+}

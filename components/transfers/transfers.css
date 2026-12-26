@@ -1,0 +1,160 @@
+/* Transfers screens. Reuses the workspace sheet, call bar, panes and notes.
+   Tokens live in app/design-system.css; shared pieces in
+   components/workspace/ui.css. */
+
+.cc .empty-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 48px var(--gutter);
+  text-align: center;
+}
+.cc .empty-state p {
+  max-width: 34em;
+}
+
+.cc .outside-back {
+  align-self: flex-start;
+}
+.cc .outside-warning {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cc .part-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cc .part-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Hidden preview harness around the sheet. */
+.tp-preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.tp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
+  font-size: 13px;
+}
+.tp-tools label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+}
+.tp-tools select,
+.tp-tools button {
+  min-height: var(--control-h-sm);
+  padding: 4px 10px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.tp-tools button:hover:not(:disabled) {
+  border-color: var(--control-edge-hover);
+  background: var(--fill);
+}
+.tp-tools .tp-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 100%;
+}
+.tp-tools .tp-events button {
+  font-size: 12px;
+}
+.tp-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+}
+.tp-stage .cc {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.tp-stage .sheet {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+.tp-log {
+  max-height: 220px;
+  margin: 0;
+  padding: 10px 16px 16px;
+  overflow: auto;
+  border-top: 1px solid var(--hairline);
+  background: var(--paper);
+  font: 12px/1.5 var(--font-mono);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.tp-log p {
+  margin: 0 0 4px;
+  font: inherit;
+  color: inherit;
+}
+.tp-log .tp-err {
+  color: var(--danger);
+}
+@media (max-width: 600px) {
+  .tp-tools {
+    padding: 8px 10px;
+  }
+  .tp-stage {
+    padding: 0;
+  }
+  .tp-stage .cc {
+    display: block;
+  }
+  .tp-stage .sheet {
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+/* Phone width: outcome choices and the wrap-up button keep a 44px target. */
+@container sheet (max-width: 560px) {
+  .cc .transfer-screen .outcomes .pick {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  .cc .transfer-screen .notes > button {
+    min-height: 44px;
+  }
+  .cc .sheet.transfer-screen .bar-panel button.outside-back {
+    min-height: 44px;
+  }
+}

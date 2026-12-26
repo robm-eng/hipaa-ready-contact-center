@@ -1,0 +1,468 @@
+/* Lines and callbacks screens: callback offer, callbacks list, waiting order
+   and line limits. Tokens live in app/design-system.css; shared pieces in
+   components/workspace/ui.css; layout in workspace.css. */
+
+.cc.lines-preview {
+  min-height: 100dvh;
+  padding: 20px clamp(14px, 4vw, 32px) 40px;
+}
+
+/* Preview toolbar and event log; hidden with clean=1 for pictures. */
+.cc .lines-preview-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 14px;
+  font-size: 13px;
+}
+.cc .lines-preview-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.cc .lines-preview-bar a {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+.cc .lines-preview-bar a:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.cc .lines-preview-bar a[aria-current="page"] {
+  background: var(--fill);
+  color: var(--ink);
+}
+.cc .lines-preview-bar .lines-preview-theme {
+  margin-left: auto;
+  font-weight: 400;
+}
+.cc .lines-preview-line {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.cc .lines-preview-line select {
+  width: auto;
+  min-height: var(--control-h-sm);
+  padding-block: 2px;
+}
+.cc .lines-event-log {
+  width: 100%;
+  max-width: 1120px;
+  margin: 16px auto 0;
+  font-size: 13px;
+}
+.cc .lines-event-log > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.cc .lines-event-log ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.cc .lines-event-log li {
+  padding: 2px 0;
+}
+.cc .lines-event-log code {
+  color: var(--ink);
+  font: 12px var(--font-mono);
+}
+
+.cc .lines-stage {
+  width: 100%;
+  margin: 0 auto;
+}
+.cc .lines-stage-callback-offer,
+.cc .lines-stage-callbacks,
+.cc .lines-stage-waiting-order {
+  max-width: 1060px;
+}
+.cc .lines-stage-line-limits {
+  max-width: 760px;
+}
+.cc .lines-preview-error {
+  margin: 0 0 12px;
+}
+.cc .lines-empty {
+  padding: var(--gutter);
+}
+.cc .lines-empty p {
+  margin: 0 0 4px;
+}
+
+/* Callbacks list beside the call and its notice */
+.cc .pair {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+.cc .sidewrap {
+  display: flex;
+  flex: 0 0 320px;
+  width: 320px;
+  border-right: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.cc .beside {
+  flex: 1;
+  min-width: 0;
+}
+.cc .sidewrap .worklist {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--gutter) 12px;
+  overflow: visible;
+  border-color: var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+/* This list sits on the light surface beside the call, not in the navy
+   sidebar, so its text uses surface tokens in both themes. */
+.cc .sidewrap .worklist h2,
+.cc .sidewrap .item strong {
+  color: var(--ink);
+}
+.cc .sidewrap .worklist :is(p, .quiet, small) {
+  color: var(--muted);
+}
+.cc .sidewrap .worklist details > summary {
+  color: var(--muted);
+}
+.cc .sidewrap .worklist .section {
+  padding: 0;
+}
+.cc .sidewrap details {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.cc .sidewrap details p {
+  margin: 4px 0 0;
+}
+.cc .lines-add-callback {
+  gap: 12px;
+  margin: 4px 0 12px;
+}
+
+/* Waiting order and line summary */
+.cc .lines-overdue {
+  color: var(--warn);
+}
+.cc .lines-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+/* Line limits in Setup */
+.cc .hours {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 2fr;
+  gap: 8px;
+}
+.cc .lines-limits [aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+.cc .lines-limits .field-rows > label > .hours {
+  grid-column: 2;
+  grid-row: 1;
+}
+.cc .lines-limits .field-rows > label > small {
+  grid-column: 2;
+  grid-row: 2;
+}
+.cc .lines-limits fieldset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+}
+.cc .lines-limits fieldset::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--hairline);
+}
+.cc .lines-limits fieldset legend {
+  padding-bottom: 2px;
+}
+.cc .lines-limits .field-rows > .lines-saved {
+  padding-left: calc(220px + 16px);
+  font-size: 12px;
+}
+.cc .lines-limits label.check {
+  align-items: flex-start;
+  min-height: 24px;
+}
+.cc .lines-limits label.check input {
+  margin-top: 2px;
+}
+.cc .lines-limits .lines-saved {
+  color: var(--ok);
+}
+
+/* Narrow windows */
+@container sheet (max-width: 900px) {
+  .cc .hours {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cc .hours > :first-child,
+  .cc .hours > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@container app (max-width: 760px) {
+  .cc .pair {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cc .sidewrap {
+    flex: none;
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+}
+/* Supervisor line summary at phone width: the line name, then labelled facts
+   in two columns, matching the Live calls rows. */
+@container sheet (max-width: 700px) {
+  .cc .lines-table-wrap .lines-table.lines-order tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 16px;
+    padding: 12px 0;
+  }
+  .cc .lines-table-wrap .lines-table.lines-order td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 2px 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .cc .lines-table-wrap .lines-table.lines-order td:first-child {
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 0 4px;
+    text-align: left;
+  }
+  .cc .lines-table-wrap .lines-table.lines-order td::before {
+    content: attr(data-label);
+    position: static;
+    flex: 0 0 auto;
+    width: auto;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .cc .lines-table-wrap .lines-table.lines-order td:first-child::before {
+    content: none;
+  }
+  .cc .lines-table-wrap .lines-table.lines-order .wait-bar {
+    width: 28px;
+  }
+}
+@container sheet (max-width: 560px) {
+  .cc .lines-table-wrap .lines-table {
+    table-layout: fixed;
+  }
+  .cc .lines-table-wrap :is(th, td) {
+    padding: 8px 4px;
+  }
+  .cc .lines-table-wrap :is(th, td):first-child {
+    padding-left: 8px;
+  }
+  .cc .lines-table-wrap :is(th, td):last-child {
+    padding-right: 8px;
+  }
+  .cc .lines-table-wrap .lines-table th:nth-child(1) {
+    width: 22%;
+  }
+  .cc .lines-table-wrap .lines-table th:nth-child(2) {
+    width: 10%;
+  }
+  .cc .lines-table-wrap .lines-table th:nth-child(3) {
+    width: 34%;
+  }
+  .cc .lines-table-wrap .lines-table th:nth-child(4) {
+    width: 18%;
+  }
+  .cc .lines-table-wrap .lines-table th:nth-child(5) {
+    width: 16%;
+  }
+  .cc .lines-table-wrap :is(td.num, time) {
+    white-space: nowrap;
+  }
+  .cc .lines-table-wrap .lines-table .wait {
+    gap: 4px;
+  }
+}
+@media (max-width: 560px) {
+  .cc.lines-preview {
+    --gutter: 20px;
+    padding: 14px 12px 28px;
+  }
+  .cc .lines-preview-bar {
+    gap: 6px 8px;
+    margin-bottom: 10px;
+  }
+  .cc .lines-preview-bar a {
+    padding: 4px 8px;
+  }
+  .cc .lines-preview-bar .lines-preview-theme {
+    margin-left: 0;
+  }
+  .cc .lines-preview main {
+    padding: 24px var(--gutter) 32px;
+  }
+}
+
+/* Who answers which line in Setup */
+.cc .line-staff .section-head {
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+.cc .line-staff .quiet {
+  margin: 0 0 4px;
+}
+.cc .line-staff .stackform {
+  gap: 12px;
+}
+.cc .line-staff-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.cc .line-staff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cc .line-staff-table tbody th {
+  font-weight: 500;
+}
+.cc .line-staff-table thead th:not(:first-child),
+.cc .line-staff-table td {
+  width: 112px;
+  text-align: center;
+}
+.cc .line-staff-table td {
+  height: 36px;
+}
+.cc .line-staff-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.cc .line-staff-table input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.cc .line-staff .problem,
+.cc .line-staff .lines-saved {
+  margin: 0;
+  font-size: 13px;
+}
+.cc .line-staff .lines-saved {
+  color: var(--ok);
+}
+@container sheet (max-width: 560px) {
+  .cc .line-staff-table :is(th, td) {
+    padding: 6px 4px;
+  }
+  .cc .line-staff-table thead th:not(:first-child),
+  .cc .line-staff-table td {
+    width: 48px;
+  }
+  .cc .line-staff-table td {
+    height: 44px;
+  }
+  .cc .line-staff-tick {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .cc .line-staff-table input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+}
+@container app (max-width: 480px) {
+  .cc .line-staff .line button {
+    min-height: 44px;
+  }
+  .cc .lines-setup .lines-table button.rowlink:not(:disabled),
+  .cc .lines-setup .lines-limits :is(button, select, input:not([type="checkbox"], [type="radio"])) {
+    min-height: 44px;
+  }
+  .cc .lines-limits label.check {
+    min-height: 44px;
+  }
+}
+@container sheet (max-width: 560px) {
+  .cc .lines-limits .field-rows > label > small {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cc .lines-limits .field-rows > label > .hours {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cc .lines-limits .field-rows > .lines-saved {
+    padding-left: 0;
+  }
+}
+
+/* Callback offer in the shared call band: the reason stays on one line
+   with an ellipsis instead of stretching the facts row. */
+.cc .callback-offer .bar-facts > div {
+  min-width: 0;
+}
+.cc .callback-offer .bar-facts > div:last-child dd {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Between phone and wide the shared call band stacks who above facts; the
+   offer stacks a little earlier so the name and hint stay on one line. */
+@container sheet (min-width: 944px) and (max-width: 1020px) {
+  .cc .callback-offer .call-band {
+    grid-template-columns: 148px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "state who actions"
+      "state facts actions";
+    row-gap: 10px;
+    padding-block: 12px;
+  }
+  .cc .callback-offer .call-band > .bar-facts {
+    flex-wrap: wrap;
+    gap: 8px 0;
+  }
+}

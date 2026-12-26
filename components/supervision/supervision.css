@@ -1,0 +1,244 @@
+/* Supervisor listening screens. Only existing workspace tokens are used. */
+.cc .supervision-live .section-head {
+  margin-bottom: 10px;
+}
+.cc .supervision-live > .notice {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+}
+.cc .supervision-live > p.quiet {
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+}
+.cc .supervision-table {
+  width: 100%;
+}
+.cc .supervision-table :is(th, td):first-child {
+  padding-left: 0;
+}
+.cc .supervision-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.cc .supervision-table td {
+  height: auto;
+  padding-block: 8px;
+}
+.cc .supervision-table td:first-child {
+  font-weight: 500;
+}
+.cc .supervision-table th.num,
+.cc .supervision-table td.num {
+  white-space: nowrap;
+}
+.cc .supervision-table td.sup-action {
+  white-space: nowrap;
+  text-align: right;
+}
+.cc .supervision-table td.sup-action > button {
+  min-width: 84px;
+}
+.cc .supervision-live .sup-why {
+  display: block;
+  margin: 4px 0 0 auto;
+  max-width: 18em;
+  white-space: normal;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Listening bar: the 96px call band with the listening field color. */
+.cc .supervision-session-bar {
+  --field: var(--field-listen);
+}
+.cc .supervision-session-bar .call-band {
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+  grid-template-areas: "state who actions";
+}
+.cc .supervision-session-bar .bar-hint {
+  color: inherit;
+  opacity: 0.86;
+}
+.cc .supervision-session-bar .bar-actions .muted {
+  opacity: 0.92;
+}
+
+.cc .supervision-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 8px var(--gutter);
+  border-top: 1px solid var(--line);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+}
+.cc .supervision-notice button {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 2px 11px;
+  background: var(--paper);
+  color: inherit;
+}
+.cc .supervision-notice.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.cc .supervision-staff-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cc .bar-row .supervision-staff-note,
+.cc .bar-big .supervision-staff-note {
+  color: inherit;
+  opacity: 0.86;
+}
+.cc .bar-big .supervision-staff-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cc .supervision-target-picker {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: inherit;
+}
+.cc .supervision-target-picker label {
+  font-size: 12.5px;
+}
+.cc .supervision-target-picker select {
+  width: auto;
+  max-width: 100%;
+  min-height: 36px;
+}
+
+@container sheet (max-width: 700px) {
+  .cc .supervision-session-bar .call-band {
+    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-areas:
+      "state who"
+      "actions actions";
+    row-gap: 10px;
+    padding-right: var(--gutter);
+  }
+  .cc .supervision-session-bar .bar-actions {
+    flex-wrap: wrap;
+    margin-left: 0;
+    padding: 0 16px 4px;
+  }
+}
+@container sheet (max-width: 560px) {
+  .cc .supervision-session-bar .call-band {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "state"
+      "who"
+      "actions";
+    row-gap: 0;
+    column-gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .cc .supervision-session-bar .call-band > .bar-state {
+    padding: 9px var(--gutter);
+  }
+  .cc .supervision-session-bar .call-band > .bar-big {
+    padding: 12px var(--gutter) 0;
+  }
+  .cc .supervision-session-bar .bar-big h2 {
+    font-size: 20px;
+  }
+  .cc .supervision-session-bar .call-band > .bar-actions {
+    padding: 14px var(--gutter);
+  }
+}
+
+@media (max-width: 640px) {
+  .cc .supervision-table,
+  .cc .supervision-table tbody,
+  .cc .supervision-table tr,
+  .cc .supervision-table td {
+    display: block;
+    width: 100%;
+  }
+  .cc .supervision-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cc .supervision-table tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .cc .supervision-table tr:first-child {
+    border-top: 0;
+    padding-top: 4px;
+  }
+  .cc .supervision-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    height: auto;
+    padding: 3px 0;
+    border: 0;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cc .supervision-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: left;
+  }
+  .cc .supervision-table td.num {
+    text-align: right;
+  }
+  .cc .supervision-table td.sup-action {
+    display: block;
+    padding-top: 10px;
+    text-align: left;
+    white-space: normal;
+  }
+  .cc .supervision-table td.sup-action::before {
+    content: none;
+  }
+  .cc .supervision-table td.sup-action > button {
+    min-width: 112px;
+    min-height: 44px;
+  }
+  .cc .supervision-live .sup-why {
+    max-width: none;
+    margin-left: 0;
+    text-align: left;
+  }
+  .cc .supervision-session-bar .bar-actions {
+    margin-left: 0;
+  }
+}
+@container sheet (max-width: 560px) {
+  .cc .supervision-session-bar .bar-actions button,
+  .cc .supervision-session-bar .supervision-target-picker select,
+  .cc .supervision-notice button {
+    min-height: 44px;
+  }
+  .cc .sheet .lines-table button.rowlink:not(:disabled) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

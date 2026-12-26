@@ -1,0 +1,155 @@
+/* Design tokens for the contact center, the parked evaluation screens and the
+   sign-in page. Three rules hold the look together:
+   1. The call is the loudest thing on screen. It gets a deep field of color
+      and the largest name. Everything else stays quiet and structured.
+   2. Color means call or staff state, or the one primary action.
+   3. Space, hairlines and alignment separate things. Controls keep a field
+      edge; regions have no boxes, radius or shadow. */
+
+/* The next/font variable has its own name so Tailwind's --font-sans cannot
+   replace it, and the family is also named literally so the stack holds
+   whatever order the style sheets load in. */
+:root,
+body,
+.cc {
+  --font-ui: var(--font-plex, "IBM Plex Sans"), "IBM Plex Sans", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Neutral cool grays: page, surface, hairlines, text and edges. */
+  --paper: light-dark(#ffffff, #121315);
+  --surface: light-dark(#f2f5fa, #181a1c);
+  --hairline: light-dark(#e1e4ea, #2a2d31);
+  --field-edge: light-dark(#b9c0cc, #5c6472);
+  --field-edge-hover: light-dark(#8b93a3, #737b8c);
+  --control-edge: light-dark(#cbd1dc, #3a4049);
+  --control-edge-hover: light-dark(#a9b1bf, #555d6b);
+  --ink: light-dark(#14171f, #f0f1f3);
+  --ink-2: light-dark(#363c49, #cdd1d7);
+  --muted: light-dark(#576071, #a0a6b2);
+  --faint: light-dark(#6b7385, #868d9b);
+  --slate: light-dark(#5d6779, #8b95a7);
+
+  /* Aliases kept for the older screens that still name the old palette. */
+  --canvas: var(--paper);
+  --paper-2: var(--surface);
+  --card: var(--paper);
+  --card-subtle: var(--surface);
+  --line: var(--hairline);
+  --line-strong: var(--control-edge);
+  --edge: var(--control-edge);
+  --fill: light-dark(#eef0f4, #1e2125);
+  --fill-2: light-dark(#e3e6ec, #272b31);
+
+  --accent: light-dark(#1f45b8, #8fa8ff);
+  --accent-hover: light-dark(#18378f, #adc0ff);
+  --accent-ink: var(--ink);
+  --accent-soft: light-dark(#eceff7, #1d2537);
+  --accent-line: light-dark(#d5dceb, #35415a);
+  --on-accent: light-dark(#ffffff, #111214);
+  --ok: light-dark(#187544, #5fcb8f);
+  --ok-soft: light-dark(#eaf6ef, #10231a);
+  --warn: light-dark(#8a5200, #e6b35e);
+  --warn-soft: light-dark(#fdf4e3, #271d0b);
+  --warn-line: light-dark(#f0dcb4, #453411);
+  --danger: light-dark(#c22f2b, #f2837e);
+  --danger-hover: light-dark(#a32421, #f7a6a2);
+  --danger-soft: light-dark(#fcedec, #2f1716);
+  --on-danger: light-dark(#ffffff, #2a0a09);
+  --info: light-dark(#2b52cf, #9ab2ff);
+  --info-soft: light-dark(#edf1fd, #161f3a);
+  --focus: light-dark(#2b52cf, #9ab2ff);
+  --rail-bg: light-dark(#15171b, #0c0d0f);
+
+  /* Navy sidebar frame: light theme keeps the deep navy; dark theme lifts it
+     slightly above the dark page so the frame stays visible. */
+  --navy: light-dark(#101c36, #1c2e58);
+  --navy-line: light-dark(#26365a, #3a4f80);
+  --navy-active: light-dark(#1e2f55, #2b4278);
+  --navy-bar: #7f9cff;
+  --navy-text: #c5cee0;
+  --navy-muted: #a9b5cc;
+  --navy-edge: light-dark(#3a4b73, #52699f);
+  --navy-wait-1: #7f9cff;
+  --navy-wait-2: #f0b355;
+  --navy-wait-3: #ff8f86;
+
+  /* Supervisor board, waiting chart and table heads. */
+  --board-bg: light-dark(#e9eef8, #16203a);
+  --board-line: light-dark(#cdd8ec, #2b3a5e);
+  --board-ink: light-dark(#101c36, #f0f1f3);
+  --board-muted: light-dark(#46546e, #a9b5cc);
+  --over-tint: light-dark(#fdf3f2, #2b1d1e);
+  --table-head-ink: light-dark(#101c36, #f0f1f3);
+  --table-rule: light-dark(#101c36, #53648a);
+
+  --pop-ring: light-dark(rgba(20, 24, 32, 0.08), rgba(255, 255, 255, 0.1));
+  --pop-drop: light-dark(rgba(20, 24, 32, 0.16), rgba(0, 0, 0, 0.55));
+  --pop: 0 0 0 1px var(--pop-ring), 0 12px 32px -8px var(--pop-drop);
+  --frame: none;
+  --shadow-xs: none;
+
+  /* The call's color field is the same in both themes. */
+  --field-ringing: #1f45b8;
+  --field-dialing: #1d4a63;
+  --field-live: #11513f;
+  --field-held: #7f5200;
+  --field-wrap: #3a4054;
+  --field-listen: #2f4569;
+  --hangup: #c02a26;
+  --hangup-hover: #a91f1c;
+
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 0px;
+  --control-h: 32px;
+  --control-h-sm: 28px;
+  --gutter: 24px;
+  --dur: 120ms;
+  --dur-call: 250ms;
+}
+
+.cc[data-theme="light"] {
+  color-scheme: light;
+}
+
+.cc[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.cc[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+body:has(.cc) {
+  background: var(--paper);
+}
+
+body:has(.cc[data-theme="dark"]) {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:has(.cc[data-theme="system"]) {
+    color-scheme: light dark;
+  }
+}
+
+/* Soft edges are a style choice, so give them back to anyone who needs them. */
+@media (prefers-contrast: more) {
+  .cc.cc {
+    --line: currentColor;
+    --hairline: currentColor;
+    --edge: currentColor;
+    --field-edge: currentColor;
+    --field-edge-hover: currentColor;
+    --control-edge: currentColor;
+    --muted: var(--ink);
+    --faint: var(--ink);
+  }
+}

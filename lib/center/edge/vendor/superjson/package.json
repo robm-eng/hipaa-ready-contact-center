@@ -1,0 +1,6 @@
+{
+  "name": "superjson",
+  "version": "2.2.7",
+  "type": "module",
+  "main": "./index.js"
+}

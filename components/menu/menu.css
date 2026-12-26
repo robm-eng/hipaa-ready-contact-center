@@ -1,0 +1,334 @@
+/* Phone menu builder. Ruled forms and tables on the workspace tokens. No
+   boxes or shadows except the confirm dialogs. */
+
+/* The page title is Setup; Phone menu is one section heading like the rest. */
+.cc .menu-section {
+  --menu-label-w: 176px; --menu-col-gap: 16px;
+  container: menu / inline-size;
+}
+.cc .menu-heading p { max-width: 56ch; margin-top: 2px; font-size: 13px; }
+
+/* Heading left, number right; toolbar below on its own full-width row */
+.cc .menu-section .menu-head {
+  align-items: flex-start; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 12px;
+}
+.cc .menu-heading { flex: 1 1 280px; min-width: 0; }
+.cc .menu-number { flex: 0 1 auto; max-width: 100%; padding-top: 3px; text-align: right; }
+.cc .menu-number-label { font-size: 13px; white-space: nowrap; }
+.cc .menu-number-picker {
+  display: flex; flex-direction: row; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap;
+}
+.cc .menu-number-picker select { width: auto; max-width: 320px; min-width: 0; font-weight: 400; }
+.cc .menu-section .menu-toolbar {
+  justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
+  padding: 10px 0; border-top: 1px solid var(--hairline);
+}
+.cc .menu-toolbar :is(.quiet, .menu-problem, .menu-warning) { font-size: 13px; }
+.cc .menu-state-label { min-width: 0; }
+.cc .menu-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cc .menu-publish-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.cc .menu-readonly-line { margin: 0; font-size: 13px; }
+
+/* Notices and status stay as strips, never nested in another box */
+.cc .menu-notice, .cc .menu-status {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px;
+  margin: 12px 0 0; padding: 9px 12px; border-radius: var(--radius-sm);
+  background: var(--warn-soft); color: var(--warn); font-size: 13px;
+}
+.cc .menu-notice p { margin: 0; color: inherit; }
+.cc .menu-notice button {
+  min-height: 26px; padding: 2px 11px; background: var(--paper); color: inherit;
+}
+.cc .menu-notice strong { font-weight: 600; }
+.cc .menu-notice-list { width: 100%; margin: 0; padding-left: 18px; font-size: 13px; }
+.cc .menu-notice-list li + li { margin-top: 2px; }
+.cc .menu-error, .cc .menu-conflict { background: var(--danger-soft); color: var(--danger); }
+.cc .menu-conflict p { flex: 1 1 240px; }
+.cc .menu-status { background: var(--ok-soft); color: var(--ok); font-weight: 500; }
+.cc .menu-notice :is(.menu-problem, .menu-warning) { color: inherit; }
+.cc .menu-notice .menu-problems { width: 100%; }
+
+/* One column at a time: caller message, editor, try it, versions. Two
+   columns only when each can be 420px or wider. Each column is its own
+   stack, so opening a key on the right never pushes Try it down. */
+.cc .menu-section .menu-layout { display: block; margin-top: 20px; }
+.cc .menu-layout .menu-part { min-width: 0; }
+.cc .menu-layout .menu-part + .menu-part { margin-top: 30px; }
+.cc .menu-layout .menu-part > .section { padding: 0; }
+@container menu (min-width: 896px) {
+  .cc .menu-section .menu-layout { display: flow-root; }
+  .cc .menu-layout .menu-part { width: calc(50% - 28px); }
+  .cc .menu-layout .menu-part + .menu-part { margin-top: 0; }
+  .cc .menu-layout > .menu-caller,
+  .cc .menu-layout > .menu-test { float: left; clear: left; }
+  .cc .menu-layout > .menu-edit,
+  .cc .menu-layout > .menu-versions { float: right; clear: right; }
+  .cc .menu-layout .menu-part.menu-test,
+  .cc .menu-layout .menu-part.menu-versions { margin-top: 30px; }
+}
+.cc .menu-message {
+  margin: 0 0 6px; color: var(--ink); font-size: 15px; line-height: 1.55;
+  white-space: pre-wrap;
+}
+.cc .menu-pause-line { margin: 10px 0; font-size: 12.5px; }
+.cc .menu-silence {
+  margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hairline);
+  font-size: 13px;
+}
+.cc .menu-silence strong { color: var(--ink); font-weight: 500; }
+.cc .menu-message-hint, .cc .menu-edit-hint, .cc .menu-test-hint {
+  margin: 8px 0 0; font-size: 12.5px;
+}
+.cc .menu-edit-hint, .cc .menu-test-hint { margin: 0 0 10px; font-size: 13px; }
+.cc .menu-label { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+
+/* Problems beside the field they concern */
+.cc .menu-problems { display: flex; flex-direction: column; gap: 3px; }
+.cc .menu-problems p { margin: 0; font-size: 13px; line-height: 1.4; }
+.cc .menu-problem { color: var(--danger); font-weight: 500; }
+.cc .menu-warning { color: var(--warn); }
+
+/* Ruled form rows: label left, field right, hairline between rows */
+.cc .menu-fields { display: flex; flex-direction: column; }
+.cc .menu-fields label {
+  display: grid; grid-template-columns: var(--menu-label-w) minmax(0, 1fr);
+  align-items: center; column-gap: var(--menu-col-gap); row-gap: 4px;
+  min-height: 44px; padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink); font-size: 13px; font-weight: 500;
+}
+.cc .menu-fields label > :is(input, select, textarea) {
+  grid-column: 2; grid-row: 1; width: 100%;
+  font-size: 13px; font-weight: 400;
+}
+.cc .menu-fields > label:first-child { border-top: 0; padding-top: 2px; }
+.cc .menu-fields label:has(textarea) { align-items: start; padding-block: 10px; }
+.cc .menu-edit-fields textarea { resize: none; }
+.cc .menu-field-grid { display: contents; }
+.cc .menu-field-hint {
+  margin: 0 0 8px;
+  padding-left: calc(var(--menu-label-w) + var(--menu-col-gap));
+  font-size: 12.5px;
+}
+.cc .menu-edit-fields > .menu-problems,
+.cc .menu-key-fields > .menu-problems {
+  padding: 0 0 8px calc(var(--menu-label-w) + var(--menu-col-gap));
+}
+
+/* Keys: ruled table with Key | Words | Where it goes */
+.cc .menu-section .menu-key-heading {
+  align-items: baseline; gap: 12px; margin: 4px 0 0; padding: 14px 0 4px;
+  border-top: 1px solid var(--hairline);
+}
+.cc .menu-key-heading .menu-label { display: inline; font-size: 12px; }
+.cc .menu-key-none { margin: 0; padding: 8px 8px 4px; font-size: 13px; }
+.cc .menu-key-cols {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.1fr) 16px;
+  align-items: center; column-gap: 12px;
+  padding: 7px 8px; border-bottom: 2px solid var(--table-rule);
+  color: var(--table-head-ink); font-size: 12px; font-weight: 600;
+}
+.cc .menu-key-list { display: flex; flex-direction: column; }
+.cc .menu-section .menu-key-row { border-top: 1px solid var(--hairline); }
+.cc .menu-section .menu-key-cols + .menu-key-list > .menu-key-row:first-child { border-top: 0; }
+.cc .menu-section .menu-key-row.open { background: var(--surface); }
+.cc .menu-section .menu-key-head,
+.cc .menu-section .menu-ro-key-head {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.1fr) 16px;
+  align-items: center; column-gap: 12px;
+  width: 100%; min-height: 44px; padding: 9px 8px;
+}
+.cc .menu-section .menu-key-head {
+  border: 0; border-radius: 0; background: transparent; color: var(--ink);
+  font: inherit; font-weight: 400; letter-spacing: inherit; text-align: left;
+}
+.cc .menu-section .menu-key-head:hover:not(:disabled) { background: var(--fill); color: var(--ink); }
+.cc .menu-section .menu-key-row.open .menu-key-head:hover:not(:disabled) { background: transparent; }
+.cc .menu-key-digit {
+  color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.cc .menu-key-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cc .menu-key-words { color: var(--ink); }
+.cc .menu-key-meta { font-size: 12.5px; }
+.cc .menu-key-where { color: var(--ink-2); font-size: 13px; }
+.cc .menu-key-mark {
+  justify-self: center; align-self: center; width: 8px; height: 8px;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg); transition: transform var(--dur);
+}
+.cc .menu-key-head[aria-expanded="true"] .menu-key-mark { transform: rotate(-135deg); }
+
+/* Open key: fields sit inside the tinted row */
+.cc .menu-key-fields { padding: 2px 8px 14px; }
+.cc .menu-key-fields > label:first-child,
+.cc .menu-key-fields .menu-field-grid:first-child > label:first-child {
+  border-top: 1px solid var(--hairline); padding-top: 8px;
+}
+.cc .menu-section .menu-key-actions {
+  align-items: center; flex-wrap: wrap; gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--hairline);
+}
+.cc .menu-section .menu-key-actions .rowlink { margin-left: auto; }
+.cc .menu-section .menu-key-row > .menu-problems { padding: 0 8px 10px 52px; }
+
+/* Read-only view: same ruled rows and key table, no controls */
+.cc .menu-ro-fields > .menu-ro-row:first-child { border-top: 0; padding-top: 2px; }
+.cc .menu-ro-row {
+  display: grid; grid-template-columns: var(--menu-label-w) minmax(0, 1fr);
+  column-gap: var(--menu-col-gap); row-gap: 4px;
+  padding: 10px 0; border-top: 1px solid var(--hairline);
+}
+.cc .menu-ro-row > .menu-label { grid-column: 1; grid-row: 1; }
+.cc .menu-ro-row > p { grid-column: 2; grid-row: 1; margin: 0; color: var(--ink); font-size: 13px; }
+.cc .menu-ro-row > .menu-problems { grid-column: 2; grid-row: 2; }
+.cc .menu-ro-row.menu-ro-keys { display: block; }
+.cc .menu-ro-keys .menu-key-heading {
+  margin: 0 0 4px; padding: 0; border-top: 0;
+}
+.cc .menu-section .menu-ro-key { border-top: 1px solid var(--hairline); }
+.cc .menu-section .menu-ro-list > .menu-ro-key:first-child { border-top: 0; }
+.cc .menu-ro-key > .menu-problems { padding: 0 8px 10px 52px; }
+
+/* Try it: keypad, actions, and a ruled trail of what the caller hears */
+.cc .menu-test-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.cc .menu-test-keys {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px; max-width: 290px;
+}
+.cc .menu-test-keys button { width: 100%; min-height: 36px; font-variant-numeric: tabular-nums; }
+.cc .menu-test-actions { align-items: center; gap: 4px 16px; }
+.cc .menu-section .menu-test-trail { border-top: 1px solid var(--hairline); }
+.cc .menu-section .menu-test-trail .item {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr);
+  align-items: baseline; gap: 0 12px;
+  padding: 8px 0; border-top: 1px solid var(--hairline);
+}
+.cc .menu-section .menu-test-trail .item:first-child { border-top: 0; }
+.cc .menu-section .menu-test-trail .item strong {
+  color: var(--muted); font-size: 12.5px; font-weight: 500;
+}
+.cc .menu-section .menu-test-trail .item p {
+  grid-column: 2; margin: 0; color: var(--ink); font-size: 13px; white-space: pre-wrap;
+}
+
+/* Versions: ruled rows, stopped note as an alert strip */
+.cc .menu-section .menu-versions { list-style: none; margin: 0; padding: 0; }
+.cc .menu-section .menu-versions li {
+  padding: 10px 0 12px; border-top: 1px solid var(--hairline);
+}
+.cc .menu-section .menu-versions li:first-child { padding-top: 2px; border-top: 0; }
+.cc .menu-section .menu-versions .between { gap: 12px; }
+.cc .menu-versions strong { color: var(--ink); font-weight: 500; }
+.cc .menu-versions time { font-size: 12.5px; }
+.cc .menu-version-meta { margin: 2px 0 0; font-size: 12.5px; }
+.cc .menu-section .menu-version-actions { margin-top: 2px; gap: 2px 16px; align-items: center; }
+.cc .menu-version-actions .rowlink { font-size: 13px; }
+.cc .menu-versions strong, .cc .menu-stopped strong { color: var(--ink); }
+.cc .menu-section .menu-stopped {
+  margin: 8px 0 2px; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--danger-soft); color: var(--danger);
+}
+.cc .menu-stopped > strong { display: block; font-size: 13px; font-weight: 600; }
+.cc .menu-stopped > p, .cc .menu-stopped > .menu-problems { margin: 4px 0 0; font-size: 13px; }
+.cc .menu-stopped > .line { margin-top: 8px; }
+.cc .menu-stopped .menu-problem { color: inherit; }
+
+/* Dialogs: the only raised surfaces, 6px corners */
+.cc .menu-overlay {
+  position: fixed; inset: 0; z-index: 50; display: flex;
+  align-items: center; justify-content: center; padding: 20px;
+  background: rgba(12, 14, 20, 0.48);
+}
+.cc .menu-dialog {
+  width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto;
+  padding: 22px 24px 20px; border-radius: var(--radius-md);
+  background: var(--paper); color: var(--ink); box-shadow: var(--pop);
+}
+.cc .menu-dialog-title {
+  margin: 0; color: var(--ink); font-size: 18px; font-weight: 600;
+  letter-spacing: -0.014em; line-height: 1.3;
+}
+.cc .menu-dialog p { margin: 8px 0; font-size: 14px; }
+.cc .menu-dialog .section { padding: 0; }
+.cc .menu-dialog .section-head h2 { color: var(--ink); font-size: 15px; font-weight: 600; }
+.cc .menu-changes {
+  display: flex; flex-direction: column; margin: 10px 0 12px;
+  padding: 0; list-style: none; color: var(--ink); font-size: 14px;
+}
+.cc .menu-changes li { padding: 7px 0; border-top: 1px solid var(--hairline); }
+.cc .menu-changes li:first-child { border-top: 0; padding-top: 2px; }
+.cc .menu-dialog-error { margin-top: 12px; }
+.cc .menu-dialog-actions {
+  justify-content: flex-end; margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--hairline); gap: 8px;
+}
+.cc .menu-dialog .section-head { min-height: 0; margin-bottom: 10px; }
+.cc .menu-version-view-meta { margin-top: 0; }
+.cc .menu-section :is(.menu-toolbar, .menu-key-actions, .menu-test-actions,
+  .menu-version-actions, .menu-dialog-actions, .menu-notice) button,
+.cc .menu-dialog button {
+  white-space: nowrap;
+}
+
+@container menu (max-width: 700px) {
+  .cc .menu-section .menu-head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .cc .menu-heading { flex: 0 0 auto; }
+  .cc .menu-number { padding-top: 0; text-align: left; }
+  .cc .menu-number-label { white-space: normal; }
+  .cc .menu-number-picker { justify-content: flex-start; }
+  .cc .menu-number-picker select { flex: 0 1 320px; }
+  .cc .menu-section .menu-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .cc .menu-actions { justify-content: flex-start; }
+}
+@container sheet (max-width: 560px) {
+  .cc .menu-section { --menu-label-w: 0px; }
+  .cc .menu-number-picker {
+    flex-direction: column; align-items: stretch; gap: 4px; width: 100%;
+    white-space: normal;
+  }
+  .cc .menu-number-picker select { flex: 0 0 auto; width: 100%; max-width: none; }
+  .cc .menu-state-label { white-space: normal; }
+  .cc .menu-fields label {
+    grid-template-columns: minmax(0, 1fr); row-gap: 6px;
+    align-items: start; padding: 10px 0;
+  }
+  .cc .menu-fields label > :is(input, select, textarea) { grid-column: 1; grid-row: auto; }
+  .cc .menu-field-hint,
+  .cc .menu-edit-fields > .menu-problems,
+  .cc .menu-key-fields > .menu-problems { padding-left: 0; }
+  .cc .menu-ro-row { grid-template-columns: minmax(0, 1fr); }
+  .cc .menu-ro-row > .menu-label,
+  .cc .menu-ro-row > p,
+  .cc .menu-ro-row > .menu-problems { grid-column: 1; grid-row: auto; }
+  .cc .menu-key-cols { display: none; }
+  .cc .menu-section .menu-key-head,
+  .cc .menu-section .menu-ro-key-head {
+    grid-template-columns: 28px minmax(0, 1fr) 16px;
+    align-items: start; row-gap: 2px; padding: 10px 8px;
+  }
+  .cc .menu-key-digit { grid-column: 1; grid-row: 1 / span 2; }
+  .cc .menu-key-main { grid-column: 2; grid-row: 1; }
+  .cc .menu-key-where { grid-column: 2; grid-row: 2; }
+  .cc .menu-key-mark { grid-column: 3; grid-row: 1; margin-top: 5px; }
+  .cc .menu-ro-key-head > span[aria-hidden] { display: none; }
+  .cc .menu-section .menu-key-list > :first-child { border-top: 1px solid var(--hairline); }
+  .cc .menu-section .menu-key-row > .menu-problems,
+  .cc .menu-ro-key > .menu-problems { padding: 0 8px 10px; }
+  .cc .menu-section .menu-test-trail .item {
+    grid-template-columns: minmax(0, 1fr); row-gap: 1px;
+  }
+  .cc .menu-section .menu-test-trail .item p { grid-column: 1; }
+  .cc .menu-section.menu-section :is(button, select, input) { min-height: 44px; }
+  .cc .menu-section.menu-section.menu-section button.rowlink {
+    min-width: 44px; min-height: 44px;
+  }
+}
+@container app (max-width: 560px) {
+  .cc .menu-dialog :is(button, select, input) { min-height: 44px; }
+}
+@media (max-width: 560px) {
+  .cc .menu-overlay { padding: 12px; }
+  .cc .menu-dialog { max-height: calc(100dvh - 24px); padding: 18px 16px 16px; }
+  .cc .menu-dialog-actions { flex-wrap: wrap; }
+}

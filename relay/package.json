@@ -1,0 +1,21 @@
+{
+  "name": "cc-audio-relay",
+  "version": "0.1.0",
+  "description": "Telnyx Edge media relay for the browser softphone (contract ccv1)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@telnyx/edge-runtime": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

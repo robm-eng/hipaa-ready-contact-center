@@ -1,0 +1,26 @@
+[edge_compute]
+func_id = "00000000-0000-4000-8000-000000000001"
+func_name = "contact-center"
+
+# For secrets use the owner's secret store and:
+# Use telnyx-edge secrets add <name> <value>
+# Secrets are injected as environment variables into all your functions.
+[storage.sqldb.DB]
+id = "00000000-0000-4000-8000-000000000003"
+
+# Live site environment. Sign-in is ON in this release; transfers, busy lines,
+# call backs and supervision stay OFF. The switches and the three recording
+# values must match relay/telnyx.toml [env_vars.shared].
+[env_vars]
+APP_PUBLIC_URL = "https://contact-center.example.com"
+CENTER_URL = "https://audio-relay.example.com"
+CENTER_RELAY_URL = "https://audio-relay.example.com"
+CC_PERSON_LOGIN = "1"
+CC_TRANSFERS = "0"
+CC_BUSY_LINES = "0"
+CC_SUPERVISION = "0"
+CC_CALLBACKS = "0"
+CC_RECORDING_BUCKET = "cc-recordings-example"
+CC_RECORDING_REGION = "us-central-1"
+CC_RECORDING_ENDPOINT = "https://us-central-1.telnyxcloudstorage.com"
+COPY_OF_LIVE = "0"

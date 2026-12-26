@@ -1,0 +1,75 @@
+name = "cc-audio-relay"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+
+[[actors]]
+binding = "ROOMS"
+type = "AudioRelay"
+
+[[actors]]
+binding = "CENTER"
+type = "CenterActor"
+
+[[actors]]
+binding = "SENDER"
+type = "SenderActor"
+
+[[secrets]]
+binding = "SOFTPHONE_RELAY_SECRET"
+name = "SOFTPHONE_RELAY_SECRET"
+
+[[secrets]]
+binding = "TELNYX_PUBLIC_KEY"
+name = "TELNYX_PUBLIC_KEY"
+
+[[secrets]]
+binding = "CENTER_SECRET"
+name = "CENTER_SECRET"
+
+# Functions receive TELNYX_API_KEY from the [telnyx] binding below. Actors do
+# not get process.env secrets, so actors read this secret through
+# env.SECRETS.get("TELNYX_API_KEY"). The stored name is the same as the binding
+# handle; see HOSTING.md "To find out with a test deploy".
+[[secrets]]
+binding = "TELNYX_API_KEY"
+name = "TELNYX_API_KEY"
+
+# Injects TELNYX_API_KEY into the container for plain REST calls.
+[telnyx]
+binding = "TELNYX"
+
+# Plain settings shared by the function and every actor (read through
+# process.env / the actor settings object). APP_PUBLIC_URL is the site's
+# address because Telnyx webhooks are ${APP_PUBLIC_URL}/api/telnyx/....
+# CENTER_RELAY_URL is this relay function's public base URL. SOFTPHONE_RELAY_URL
+# is an account secret, so it is not declared here. Sign-in is ON
+# in this release; transfers, busy lines, call backs and supervision stay OFF. The switches
+# and the three recording values must match func.toml [env_vars].
+[env_vars.shared]
+APP_PUBLIC_URL = "https://contact-center.example.com"
+CENTER_RELAY_URL = "https://audio-relay.example.com"
+CC_PERSON_LOGIN = "1"
+CC_TRANSFERS = "0"
+CC_BUSY_LINES = "0"
+CC_SUPERVISION = "0"
+CC_CALLBACKS = "0"
+CC_RECORDING_BUCKET = "cc-recordings-example"
+CC_RECORDING_REGION = "us-central-1"
+CC_RECORDING_ENDPOINT = "https://us-central-1.telnyxcloudstorage.com"
+COPY_OF_LIVE = "0"
+COPY_ALLOWED_NUMBERS = ""
+COPY_MAX_CALLS = "30"
+COPY_MAX_DOLLARS = "12"
+COPY_MAX_CONCURRENT = "4"
+COPY_MAX_CALL_MINUTES = "5"
+COPY_VERSION = "1"
+COPY_RECORDING_BUCKET = ""
+
+# Same database the site (func.toml) uses. The block key DB is the handle
+# env.DB; history rows and audit rows live in its tables.
+[storage.sqldb.DB]
+id = "00000000-0000-4000-8000-000000000003"
+
+[edge_compute]
+func_id = "00000000-0000-4000-8000-000000000002"
+func_name = "cc-audio-relay"

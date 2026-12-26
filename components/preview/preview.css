@@ -1,0 +1,120 @@
+/* Patterns the upcoming features need on top of workspace.css. Move a block
+   into ui.css or workspace.css when its feature ships. Tokens live in
+   app/design-system.css; shared pieces in components/workspace/ui.css. */
+.cc .halves.uneven {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.cc .page .section > button {
+  margin-top: 12px;
+}
+.cc .figures.still {
+  margin: 20px 0 0;
+}
+.cc .figures.still > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cc .spaced {
+  margin-bottom: 8px;
+}
+.cc .three .worklist {
+  margin: 0;
+  padding: var(--gutter) 12px;
+  border-right: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.cc .three .worklist .section-head {
+  padding-inline: 10px;
+}
+.cc .thread {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+.cc .thread:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+}
+.cc .thread[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.cc .steps {
+  margin-inline: -10px;
+}
+.cc .steps button {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  width: 100%;
+  min-height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+.cc .steps button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+}
+.cc .steps button[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.cc .chat {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 26px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.cc .chat li {
+  max-width: 75%;
+  padding: 9px 14px 11px;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+}
+.cc .chat .ours {
+  align-self: flex-end;
+  background: var(--info-soft);
+}
+.cc .chat + .notes textarea {
+  min-height: 84px;
+}
+.cc .page td:has(button) {
+  text-align: right;
+}
+.cc .player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+@container sheet (max-width: 800px) {
+  .cc .halves.uneven {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc .page table {
+    display: block;
+    overflow-x: auto;
+  }
+  .cc .three .worklist {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+}

@@ -1,0 +1,694 @@
+/* Access screens: sign-in, first admin, choose password, locked, access
+   ended, the ending-soon notice, People and Roles in Setup, the activity log
+   and the change-password dialog. Tokens live in app/design-system.css;
+   shared pieces in components/workspace/ui.css; the navy rail sign-in frame
+   lives in components/workspace/workspace.css. */
+
+/* Sign-in screens: a navy rail beside a white form of field rows. */
+.cc.access-splash h1 {
+  margin: 0;
+}
+.cc .access-lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cc .access-form {
+  width: 100%;
+}
+.cc .access-error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .access-notice {
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+}
+.cc .access-status {
+  margin: 0;
+  color: var(--ok);
+  font-size: 13px;
+}
+.cc .access-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cc .access-hint button.text {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.cc .access-hint button.text:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+
+/* Notes, errors and action rows inside field-row forms line up with the
+   control column, then go full width at phone width. */
+.cc .field-rows > :is(.access-error, .access-status, .access-hint, .access-role-note, .access-role-admin-note, .access-role-notice, .access-load-error) {
+  margin: 0;
+  padding: 0 0 10px calc(220px + 16px);
+}
+.cc .field-rows > .access-notice {
+  margin: 0 0 12px;
+}
+
+/* People in Setup */
+.cc .access-people-stack > .section {
+  padding: 0;
+}
+.cc .access-people-stack > .section + .section {
+  margin-top: 32px;
+}
+.cc .access-people-stack + .halves {
+  margin-top: 32px;
+}
+.cc .access-people-stack .section-head h2[tabindex="-1"] {
+  outline: none;
+}
+.cc .access-people-stack > .section > .access-status,
+.cc .access-people-stack > .section > .access-error {
+  margin-bottom: 12px;
+}
+.cc .access-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+.cc .access-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cc .access-load-error .access-error {
+  margin-bottom: 0;
+}
+.cc .access-people-table td button.text + button.text {
+  margin-left: 12px;
+}
+.cc .access-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.cc .access-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px 10px;
+}
+.cc .access-people-table .access-row-actions button.text + button.text {
+  margin-left: 0;
+}
+
+/* Add forms and inline edit forms */
+.cc .access-add-form {
+  margin-bottom: 16px;
+  padding: 0 0 4px;
+}
+.cc .access-inline-form {
+  width: 100%;
+  padding: 4px 0 8px;
+}
+.cc .access-inline-form > .access-error {
+  padding-left: calc(220px + 16px);
+}
+.cc .access-people-hint {
+  margin-bottom: 12px;
+}
+
+/* Lines check boxes inside forms: legend in the label column, choices beside */
+.cc .field-rows > .access-lines {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 2px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.cc .field-rows > .access-lines::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--hairline);
+}
+.cc .field-rows > .access-lines:first-child::before {
+  display: none;
+}
+.cc .access-lines legend {
+  grid-column: 1;
+  grid-row: 1;
+  float: none;
+  padding: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .access-lines-choices {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  min-width: 0;
+}
+.cc .access-lines label.check {
+  font-size: 13px;
+}
+
+/* Confirm remove person */
+.cc .access-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 6px 0 10px;
+}
+.cc .access-remove > div {
+  flex: 1 1 420px;
+  max-width: 680px;
+}
+.cc .access-remove strong {
+  color: var(--ink);
+}
+.cc .access-remove p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.cc .access-remove .line {
+  flex-shrink: 0;
+}
+.cc .access-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.cc .access-outcomes li::marker {
+  color: var(--muted);
+}
+.cc .access-remove .access-error {
+  margin-top: 8px;
+}
+
+/* Temporary password shown once */
+.cc .access-temp .section-head {
+  margin-bottom: 4px;
+}
+.cc .access-temp > .quiet {
+  margin: 0 0 4px;
+}
+.cc .access-temp .line {
+  margin: 4px 0 8px;
+}
+.cc .access-temp-password {
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cc .access-temp .access-hint {
+  max-width: 46ch;
+}
+.cc .access-temp .access-status {
+  margin-top: 8px;
+}
+
+@container sheet (max-width: 700px) {
+  .cc .access-people-table,
+  .cc .access-people-table tbody,
+  .cc .access-people-table tr {
+    display: block;
+    width: 100%;
+  }
+  .cc .access-people-table thead {
+    display: none;
+  }
+  .cc .access-people-table tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .cc .access-people-table tbody tr:first-child {
+    border-top: 0;
+  }
+  .cc .access-people-table tr > td {
+    display: block;
+    width: 100%;
+    position: relative;
+    height: auto;
+    min-height: 24px;
+    padding: 3px 0 3px 96px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .cc .access-people-table tr > td:first-child,
+  .cc .access-people-table tr > td:last-child {
+    padding-left: 96px;
+    padding-right: 0;
+  }
+  .cc .access-people-table tr > td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 84px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .cc .access-people-table tr > td[data-label="Edit"] {
+    padding-top: 8px;
+    padding-left: 96px;
+    text-align: left;
+    white-space: normal;
+  }
+  .cc .access-people-table tr > td[data-label="Edit"]::before {
+    top: 11px;
+    width: 84px;
+  }
+  .cc .access-people-table tr > td[data-label="Edit"] .access-row-actions {
+    justify-content: flex-start;
+    gap: 4px 16px;
+  }
+  .cc .access-people-table tr > td[colspan] {
+    padding: 10px 12px;
+    background: var(--surface);
+  }
+  .cc .access-people-table tr > td[colspan]::before {
+    display: none;
+  }
+  .cc .access-people-table tr[data-on] > td {
+    background: transparent;
+  }
+  .cc .access-people-table tr[data-on] > td[colspan] {
+    background: var(--surface);
+  }
+  .cc .access-remove {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cc .access-remove > div {
+    flex-basis: auto;
+  }
+}
+@container sheet (min-width: 701px) {
+  .cc .access-people-table tr > td[data-label="Name"] {
+    white-space: nowrap;
+  }
+}
+@container sheet (min-width: 880px) {
+  .cc .access-people-table tr > td[data-label="Role"] {
+    white-space: nowrap;
+  }
+  .cc .access-people-table tr > :is(th, td):last-child {
+    width: 344px;
+  }
+}
+
+/* Activity log in Setup */
+.cc .access-activity {
+  padding: 0 0 8px;
+}
+.cc .access-activity .section-head {
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+.cc .access-activity-filters {
+  margin-bottom: 20px;
+}
+@container sheet (min-width: 701px) {
+  .cc .field-rows.access-activity-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 16px;
+    align-items: end;
+    margin-bottom: 16px;
+  }
+  .cc .field-rows.access-activity-filters > label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  .cc .field-rows.access-activity-filters > label > span:first-child {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .cc .field-rows.access-activity-filters > label > select {
+    width: 100%;
+    font-size: 13px;
+  }
+}
+.cc .access-activity-table td:first-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cc .access-activity-table td:nth-child(4) {
+  color: var(--muted);
+}
+.cc .access-activity-table td[data-label="What happened"] {
+  color: var(--ink);
+}
+.cc .access-activity-more {
+  margin-top: 16px;
+}
+.cc .access-activity-empty {
+  margin: 0;
+}
+@container sheet (max-width: 700px) {
+  .cc .access-activity-table,
+  .cc .access-activity-table tbody,
+  .cc .access-activity-table tr {
+    display: block;
+    width: 100%;
+  }
+  .cc .access-activity-table thead {
+    display: none;
+  }
+  .cc .access-activity-table tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .cc .access-activity-table tbody tr:first-child {
+    border-top: 0;
+  }
+  .cc .access-activity-table tr > td {
+    display: block;
+    width: 100%;
+    position: relative;
+    height: auto;
+    min-height: 24px;
+    padding: 3px 0 3px 116px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .cc .access-activity-table tr > td:first-child,
+  .cc .access-activity-table tr > td:last-child {
+    padding-left: 116px;
+    padding-right: 0;
+  }
+  .cc .access-activity-table tr > td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 104px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+}
+
+/* Change your own password dialog: the only panel with a shadow */
+.cc .access-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--canvas) 55%, rgba(8, 9, 10, 0.55));
+}
+.cc .access-dialog {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--pop);
+}
+.cc .access-dialog h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.cc .access-dialog .access-lede {
+  padding-bottom: 8px;
+  font-size: 13px;
+}
+.cc .access-dialog > .access-status {
+  margin-bottom: 12px;
+}
+.cc .access-dialog > .line {
+  padding-top: 4px;
+}
+.cc .access-dialog .access-dialog-form > label {
+  grid-template-columns: 150px minmax(0, 1fr);
+}
+.cc .access-dialog .field-rows.access-dialog-form > label > small {
+  grid-column: 2;
+  grid-row: 2;
+}
+.cc .access-dialog .access-dialog-form > :is(.line, .access-error) {
+  padding-left: calc(150px + 16px);
+}
+.cc .access-dialog .access-dialog-form > .access-error {
+  padding: 0 0 10px calc(150px + 16px);
+}
+.cc .access-dialog .field-rows.access-dialog-form > .line {
+  padding: 12px 0 0 calc(150px + 16px);
+}
+@media (max-width: 480px) {
+  .cc .access-dialog-layer {
+    padding: 10px;
+  }
+  .cc .access-dialog {
+    padding: 20px 18px;
+  }
+}
+@container app (max-width: 560px) {
+  .cc .access-dialog .access-dialog-form > label {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    align-items: start;
+  }
+  .cc .access-dialog .access-dialog-form > label > span:first-child,
+  .cc .access-dialog .access-dialog-form > label:not(.check) > :is(input, select, textarea),
+  .cc .access-dialog .field-rows.access-dialog-form > label > small {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cc .access-dialog .field-rows.access-dialog-form > .line,
+  .cc .access-dialog .access-dialog-form > .access-error {
+    padding-left: 0;
+  }
+}
+
+/* Roles in Setup */
+.cc .access-roles {
+  padding: 0;
+}
+.cc .access-roles .section-head h2[tabindex="-1"] {
+  outline: none;
+}
+.cc .access-roles .section-head h2[tabindex="-1"]:focus-visible {
+  border-radius: 3px;
+  box-shadow: var(--focus);
+}
+.cc .access-roles > .access-status,
+.cc .access-roles > .access-error {
+  margin-bottom: 12px;
+}
+.cc .access-roles .access-load-error {
+  margin-bottom: 12px;
+}
+.cc .access-role-form {
+  margin-top: 0;
+}
+.cc .access-role-choices-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  border-top: 1px solid var(--hairline);
+}
+.cc .access-role-group {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 2px;
+  align-items: start;
+  min-width: 0;
+  padding: 12px 0;
+}
+.cc .access-role-group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--hairline);
+}
+.cc .access-role-choices-wrap > .access-role-group:first-child::before {
+  display: none;
+}
+.cc .access-role-group legend {
+  grid-column: 1;
+  grid-row: 1;
+  float: none;
+  padding: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .access-role-choices {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  min-width: 0;
+}
+.cc .access-role-choices label.check {
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.cc .access-role-choices label.check input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.cc .access-role-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.cc .access-role-admin-note {
+  max-width: 60ch;
+}
+.cc .access-role-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cc .access-role-notice p {
+  margin: 0;
+  font-size: 13px;
+}
+.cc .access-role-change-line {
+  color: var(--ink);
+  font-weight: 500;
+}
+.cc .access-role-warning {
+  color: var(--warn);
+}
+.cc .access-roles-table .access-role-empty {
+  min-width: 0;
+}
+.cc .access-roles-table th.num {
+  white-space: nowrap;
+}
+@container sheet (max-width: 700px) {
+  .cc .access-role-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc .access-roles-table td.access-role-empty {
+    display: none;
+  }
+}
+.cc .access-roles-table .access-remove {
+  padding: 16px;
+}
+.cc .access-roles-table .access-remove .line button.text {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Phone width: one column for forms, roles and lines choices, 44px targets */
+@container sheet (max-width: 560px) {
+  .cc .field-rows > :is(.access-error, .access-status, .access-hint, .access-role-note, .access-role-admin-note, .access-role-notice, .access-load-error),
+  .cc .field-rows > .access-notice {
+    padding-left: 0;
+  }
+  .cc .access-inline-form > .access-error {
+    padding-left: 0;
+  }
+  .cc .field-rows > .access-lines {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    align-items: start;
+  }
+  .cc .access-lines legend,
+  .cc .access-lines-choices {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cc .access-role-group {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .cc .access-role-group legend,
+  .cc .access-role-choices {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+.cc .setup-body :is(.access-lines, .access-role-choices) label.check {
+  min-height: 24px;
+}
+@container app (max-width: 480px) {
+  .cc.access-splash :is(input:not([type="checkbox"], [type="radio"]), button),
+  .cc .access-dialog .access-dialog-form :is(input:not([type="checkbox"], [type="radio"]), button),
+  .cc .setup-body :is(.access-people-stack, .access-roles, .access-activity) :is(button, select, input:not([type="checkbox"], [type="radio"])),
+  .cc .setup-body :is(.access-people-stack, .access-roles, .access-activity) button.text:not(:disabled),
+  .cc .setup-body .line-staff .line :is(button, input:not([type="checkbox"], [type="radio"])),
+  .cc .lines-setup .lines-table button.rowlink:not(:disabled),
+  .cc .lines-setup .lines-limits :is(button, select, input:not([type="checkbox"], [type="radio"])) {
+    min-height: 44px;
+  }
+  .cc .setup-body :is(.access-lines, .access-role-choices) label.check,
+  .cc .lines-limits label.check,
+  .cc .field-rows > label.check {
+    min-height: 44px;
+  }
+  .cc.access-splash .splash-form .access-hint button.text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

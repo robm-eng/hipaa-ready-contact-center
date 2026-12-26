@@ -1,0 +1,52 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Swarm default model. Use litellm/* only for swarm agents.
+  "model": "litellm/GLM-5.3",
+  "instructions": [
+    "docs/BUILD_STATUS.md"
+  ],
+  // Disable account-key MCP servers for every session in this repository.
+  "mcp": {
+    "servers": {
+      "telnyx": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--from",
+          "git+https://github.com/team-telnyx/telnyx-mcp-server.git",
+          "telnyx-mcp-server"
+        ],
+        "disabled": true
+      },
+      "openclaw": {
+        "type": "local",
+        "command": ["openclaw", "mcp", "serve"],
+        "disabled": true
+      }
+    }
+  },
+  // Defense in depth: hide MCP tools/resources even if a server is re-enabled elsewhere.
+  "permissions": [
+    { "action": "read", "resource": ".env", "effect": "deny" },
+    { "action": "read", "resource": ".env.*", "effect": "deny" },
+    { "action": "read", "resource": "**/.env", "effect": "deny" },
+    { "action": "read", "resource": "**/.env.*", "effect": "deny" },
+    { "action": "edit", "resource": ".env", "effect": "deny" },
+    { "action": "edit", "resource": ".env.*", "effect": "deny" },
+    { "action": "edit", "resource": "**/.env", "effect": "deny" },
+    { "action": "edit", "resource": "**/.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "*cat .env*", "effect": "deny" },
+    { "action": "shell", "resource": "*head .env*", "effect": "deny" },
+    { "action": "shell", "resource": "*tail .env*", "effect": "deny" },
+    { "action": "shell", "resource": "*less .env*", "effect": "deny" },
+    { "action": "shell", "resource": "*source .env*", "effect": "deny" },
+    { "action": "shell", "resource": "git push*", "effect": "deny" },
+    { "action": "shell", "resource": "*telnyx-edge ship*", "effect": "deny" },
+    { "action": "telnyx_*", "resource": "*", "effect": "deny" },
+    { "action": "openclaw_*", "resource": "*", "effect": "deny" },
+    { "action": "opencode_list_mcp_resources", "resource": "telnyx", "effect": "deny" },
+    { "action": "opencode_list_mcp_resources", "resource": "openclaw", "effect": "deny" },
+    { "action": "opencode_read_mcp_resource", "resource": "telnyx:*", "effect": "deny" },
+    { "action": "opencode_read_mcp_resource", "resource": "openclaw:*", "effect": "deny" }
+  ]
+}

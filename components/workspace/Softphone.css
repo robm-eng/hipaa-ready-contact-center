@@ -1,0 +1,206 @@
+/* Browser softphone: compact header status and short setup panel.
+   Uses the tokens from app/design-system.css and shared pieces from ui.css. */
+
+.cc .sp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.cc .sp-chip {
+  min-height: var(--control-h-sm);
+  padding: 2px 8px;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 100%;
+}
+.cc button.sp-chip:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+}
+.cc .sp-chip .state {
+  white-space: nowrap;
+}
+.cc .sp-chip-meter {
+  display: inline-block;
+  width: 34px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--fill-2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.cc .sp-chip-meter > span,
+.cc .sp-level > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ok);
+  transform-origin: left center;
+}
+
+/* The popover surface (padding, radius, fill, shadow) comes from .bar-panel
+   in ui.css; this class only lays out the short setup panel. */
+.cc .sp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 300px;
+  max-width: 100%;
+  font-size: 13px;
+  text-align: left;
+  box-sizing: border-box;
+}
+.cc .sp-head {
+  align-items: center;
+}
+.cc .sp-head strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.cc .sp-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.cc .sp-heading {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cc .sp-msg.alert {
+  color: var(--warn);
+  font-weight: 500;
+}
+.cc .sp-action {
+  margin-top: 4px;
+}
+/* One short warning under the picker when the person is Available and the
+   browser phone is off, with the same Start phone action as the caller. */
+.cc .phone-off-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: -6px 0 12px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cc .phone-off-line button {
+  min-height: var(--control-h-sm);
+  padding: 2px 10px;
+  background: var(--paper);
+  color: inherit;
+  font-size: 12px;
+}
+.cc .sp-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cc .sp-level-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cc .sp-label {
+  flex: 0 0 58px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.cc .sp-level {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.cc .sp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+.cc .sp-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 54px;
+}
+.cc .sp-stats dt {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.cc .sp-stats dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cc .sp-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Plain reason next to Call or Answer when the phone or site refused it. */
+.cc .call-error {
+  margin: 6px 0 0;
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  max-width: 100%;
+}
+.cc .bar-actions .call-error {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+}
+
+@media (max-width: 480px) {
+  .cc .sp-panel {
+    width: 100%;
+  }
+  .cc .sp-stats {
+    gap: 6px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc .sp-chip-meter > span,
+  .cc .sp-level > span {
+    transition: transform 90ms linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc .sp-chip-meter > span,
+  .cc .sp-level > span {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .cc .sp-level,
+  .cc .sp-chip-meter {
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "note": "Intended Telnyx configuration with no secrets. The live-test runner compares GET-only inventory against this file. Never add API keys, passwords, or real patient data here.",
+  "numbers": [
+    {
+      "number": "+12028675300",
+      "role": "Contact center inbound line",
+      "application": "Contact Center (Call Control)",
+      "owner": "production",
+      "testStatus": "NOT_TESTED"
+    },
+    {
+      "number": "+12028675302",
+      "role": "Fictional AI test caller",
+      "application": "ai-assistant-00000000-0000-4000-8000-000000000021",
+      "owner": "test",
+      "testStatus": "AWAITING_HUMAN_VERIFICATION"
+    },
+    {
+      "number": "+12028675303",
+      "role": "Retired Test Desk line",
+      "application": "Contact Center Test Desk (retired credential connection)",
+      "owner": "retired",
+      "testStatus": "BLOCKED",
+      "reason": "Retired browser-phone line. Must not be used as a staff phone and must not receive live product calls."
+    },
+    {
+      "number": "+12028675304",
+      "role": "Belongs to another app. Never touch.",
+      "application": "Telnyx Voice Dialer",
+      "owner": "other-app",
+      "testStatus": "NOT_APPLICABLE",
+      "reason": "Unrelated application number. Never touch, route, port, or test."
+    }
+  ],
+  "applications": [
+    {
+      "name": "Contact Center",
+      "type": "voice_call_control",
+      "connectionId": "1000000000000000001",
+      "recording": false
+    },
+    {
+      "name": "Contact Center Fax",
+      "type": "fax",
+      "applicationId": "1000000000000000003"
+    },
+    {
+      "name": "Contact Center",
+      "type": "messaging_profile",
+      "profileId": "00000000-0000-4000-8000-000000000022",
+      "whitelistedDestinations": ["US"]
+    }
+  ],
+  "assistants": [
+    {
+      "id": "assistant-00000000-0000-4000-8000-000000000021",
+      "name": "Fictional evaluation AI test caller",
+      "classification": "test",
+      "role": "test-caller",
+      "dataRetention": true,
+      "operationalCallPath": false
+    }
+  ],
+  "roles": ["operator", "agent", "supervisor", "admin"],
+  "browserAudio": {
+    "callAudio": false,
+    "incomingRinger": true,
+    "ringerSound": "local <audio> alert only"
+  }
+}

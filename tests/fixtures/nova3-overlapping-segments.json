@@ -1,0 +1,249 @@
+{
+ "text": "Good morning. This is Maya. How can I help you today? It is a bright and windy day here by the river. I have been",
+ "duration": 25.0,
+ "segments": [
+  {
+   "id": 0,
+   "start": 1.04,
+   "text": "Good morning.",
+   "end": 2.08,
+   "words": [
+    {
+     "confidence": 0.9980469,
+     "end": 1.52,
+     "punctuated_word": "Good",
+     "start": 1.04,
+     "word": "good"
+    },
+    {
+     "confidence": 0.9824219,
+     "end": 2.08,
+     "punctuated_word": "morning.",
+     "start": 1.52,
+     "word": "morning"
+    },
+    {
+     "confidence": 1.0,
+     "end": 2.32,
+     "punctuated_word": "This",
+     "start": 2.08,
+     "word": "this"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "start": 2.08,
+   "text": "This is Maya.",
+   "end": 3.04,
+   "words": [
+    {
+     "confidence": 0.9824219,
+     "end": 2.08,
+     "punctuated_word": "morning.",
+     "start": 1.52,
+     "word": "morning"
+    },
+    {
+     "confidence": 1.0,
+     "end": 2.32,
+     "punctuated_word": "This",
+     "start": 2.08,
+     "word": "this"
+    },
+    {
+     "confidence": 1.0,
+     "end": 2.48,
+     "punctuated_word": "is",
+     "start": 2.32,
+     "word": "is"
+    },
+    {
+     "confidence": 0.99365234,
+     "end": 3.04,
+     "punctuated_word": "Maya.",
+     "start": 2.48,
+     "word": "maya"
+    },
+    {
+     "confidence": 1.0,
+     "end": 3.28,
+     "punctuated_word": "How",
+     "start": 3.04,
+     "word": "how"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start": 3.04,
+   "text": "How can I help you today?",
+   "end": 4.48,
+   "words": [
+    {
+     "confidence": 0.99365234,
+     "end": 3.04,
+     "punctuated_word": "Maya.",
+     "start": 2.48,
+     "word": "maya"
+    },
+    {
+     "confidence": 1.0,
+     "end": 3.28,
+     "punctuated_word": "How",
+     "start": 3.04,
+     "word": "how"
+    },
+    {
+     "confidence": 1.0,
+     "end": 3.52,
+     "punctuated_word": "can",
+     "start": 3.28,
+     "word": "can"
+    },
+    {
+     "confidence": 0.99902344,
+     "end": 3.6799998,
+     "punctuated_word": "I",
+     "start": 3.52,
+     "word": "i"
+    },
+    {
+     "confidence": 1.0,
+     "end": 3.9199998,
+     "punctuated_word": "help",
+     "start": 3.6799998,
+     "word": "help"
+    },
+    {
+     "confidence": 1.0,
+     "end": 4.08,
+     "punctuated_word": "you",
+     "start": 3.9199998,
+     "word": "you"
+    },
+    {
+     "confidence": 0.9995117,
+     "end": 4.48,
+     "punctuated_word": "today?",
+     "start": 4.08,
+     "word": "today"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "start": 13.135,
+   "text": "It is a bright and windy day here by the river.",
+   "end": 16.095001,
+   "words": [
+    {
+     "confidence": 0.9902344,
+     "end": 13.535,
+     "punctuated_word": "It",
+     "start": 13.135,
+     "word": "it"
+    },
+    {
+     "confidence": 0.99609375,
+     "end": 13.695001,
+     "punctuated_word": "is",
+     "start": 13.535,
+     "word": "is"
+    },
+    {
+     "confidence": 0.99902344,
+     "end": 13.775001,
+     "punctuated_word": "a",
+     "start": 13.695001,
+     "word": "a"
+    },
+    {
+     "confidence": 0.99902344,
+     "end": 14.015,
+     "punctuated_word": "bright",
+     "start": 13.775001,
+     "word": "bright"
+    },
+    {
+     "confidence": 1.0,
+     "end": 14.255,
+     "punctuated_word": "and",
+     "start": 14.015,
+     "word": "and"
+    },
+    {
+     "confidence": 1.0,
+     "end": 14.575001,
+     "punctuated_word": "windy",
+     "start": 14.255,
+     "word": "windy"
+    },
+    {
+     "confidence": 1.0,
+     "end": 14.815001,
+     "punctuated_word": "day",
+     "start": 14.575001,
+     "word": "day"
+    },
+    {
+     "confidence": 1.0,
+     "end": 14.975,
+     "punctuated_word": "here",
+     "start": 14.815001,
+     "word": "here"
+    },
+    {
+     "confidence": 0.99902344,
+     "end": 15.215,
+     "punctuated_word": "by",
+     "start": 14.975,
+     "word": "by"
+    },
+    {
+     "confidence": 1.0,
+     "end": 15.375,
+     "punctuated_word": "the",
+     "start": 15.215,
+     "word": "the"
+    },
+    {
+     "confidence": 0.9914551,
+     "end": 16.095001,
+     "punctuated_word": "river.",
+     "start": 15.375,
+     "word": "river"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "start": 24.494999,
+   "text": "I have been",
+   "end": 26.814999,
+   "words": [
+    {
+     "confidence": 0.97509766,
+     "end": 24.735,
+     "punctuated_word": "I",
+     "start": 24.494999,
+     "word": "i"
+    },
+    {
+     "confidence": 0.99609375,
+     "end": 24.975,
+     "punctuated_word": "have",
+     "start": 24.735,
+     "word": "have"
+    },
+    {
+     "confidence": 0.8828125,
+     "end": 26.814999,
+     "punctuated_word": "been",
+     "start": 24.975,
+     "word": "been"
+    }
+   ]
+  }
+ ]
+}

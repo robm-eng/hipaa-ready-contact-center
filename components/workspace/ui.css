@@ -1,0 +1,598 @@
+/* Shared product primitives: page head, section, table, figures, field,
+   button, state, notice, popover and facts list. Tokens live in
+   app/design-system.css. Layout and the call area live in workspace.css.
+   No rule is repeated between the two files. */
+
+.cc .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Type and page head */
+.cc h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  outline: none;
+}
+.cc h2 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.cc strong {
+  font-weight: 500;
+}
+.cc p,
+.cc .quiet {
+  color: var(--muted);
+}
+.cc small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cc :is(time, .num, .count, .facts dd) {
+  font-variant-numeric: tabular-nums;
+}
+.cc a {
+  color: inherit;
+}
+.cc :is(p, small) a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.cc .section-head > a,
+.cc button.text {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+}
+.cc :is(.section-head > a, button.text, main a, p a):hover {
+  color: var(--ink);
+}
+.cc .problem {
+  color: var(--warn);
+  font-weight: 500;
+}
+.cc .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 24px;
+}
+
+/* Page and side section list, shared by Access preview screens and Setup */
+.cc .page {
+  width: 100%;
+  padding: var(--gutter);
+}
+.cc .page > .between {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cc .page .line select {
+  width: auto;
+}
+.cc .sided {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 24px;
+}
+.cc .sidelist {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  margin-left: -10px;
+}
+.cc .sidelist :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cc .sidelist :is(a, button):hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+  color: var(--ink);
+}
+.cc .sidelist :is(a, button):is([aria-pressed="true"], [aria-current="page"]) {
+  background: var(--fill);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+@container sheet (max-width: 860px) {
+  .cc .sided {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .cc .sidelist {
+    flex-direction: row;
+    gap: 2px;
+    margin-left: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cc .sidelist :is(a, button) {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+/* Horizontal strips fade at the edge that has more content off screen. */
+.cc [data-scroll-fade] {
+  --scroll-fade: 24px;
+}
+.cc [data-scroll-fade="right"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+.cc [data-scroll-fade="left"] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+.cc [data-scroll-fade="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+}
+
+/* Section */
+.cc .section-head {
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+.cc .section-head select {
+  width: auto;
+}
+
+/* Fields */
+.cc :where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 5px 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  transition: border-color var(--dur);
+}
+.cc :where(input, select, textarea):hover:not(:disabled, [readonly]) {
+  border-color: var(--field-edge-hover);
+}
+.cc :where(input, select, textarea):is(:disabled, [readonly]) {
+  border-color: var(--hairline);
+  background-color: var(--surface);
+  color: var(--muted);
+  opacity: 1;
+  cursor: default;
+}
+.cc :where(input, select, textarea):focus {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  outline-offset: 0;
+}
+.cc select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%238b93a3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cc textarea {
+  resize: vertical;
+}
+.cc ::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+.cc input:is([type="checkbox"], [type="radio"]) {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.cc input[type="range"] {
+  accent-color: var(--accent);
+}
+.cc label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cc label > :is(input, select, textarea) {
+  font-size: 13px;
+}
+.cc label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+.cc fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.cc legend {
+  padding: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Settings rows: label left, control right, hairline between rows */
+.cc .field-rows {
+  display: flex;
+  flex-direction: column;
+}
+.cc .field-rows > label,
+.cc .field-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 2px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+}
+.cc .field-rows > :first-child,
+.cc .section-head + .field-row {
+  border-top: 0;
+  padding-top: 2px;
+}
+.cc .field-rows > label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .field-rows > label > span:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+.cc .field-rows > label:not(.check) > :is(input, select, textarea) {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  font-size: 13px;
+}
+.cc .field-rows > label.check {
+  column-gap: 16px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cc .field-rows > label.check > input {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+}
+.cc .field-rows > label.check > span {
+  grid-column: 1;
+  grid-row: 1;
+}
+.cc .field-rows > label > small {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Buttons */
+.cc button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--control-h);
+  padding: 5px 13px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+.cc button:hover:not(:disabled) {
+  border-color: var(--control-edge-hover);
+  background: var(--surface);
+  color: var(--ink);
+}
+.cc button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cc button.primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+.cc button:disabled {
+  border-color: var(--hairline);
+  background: var(--surface);
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.cc :is(button.text, button.text:hover:not(:disabled)) {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+.cc :is(button.rowlink, button.rowlink:hover:not(:disabled)) {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+}
+.cc button.rowlink {
+  color: var(--ink);
+  font-weight: 500;
+  line-height: inherit;
+  text-align: left;
+}
+.cc button.rowlink:hover:not(:disabled) {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.cc button.rowlink[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* State is a dot plus a word, never color alone */
+.cc .state {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.cc :is(.state, .presence, .bar-state)::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, var(--faint));
+}
+.cc :is(.state.live, .presence.on) {
+  --dot: var(--ok);
+}
+.cc :is(.state.held, .presence.off) {
+  --dot: var(--warn);
+}
+.cc .state.ringing {
+  --dot: var(--info);
+}
+.cc .state.alert {
+  --dot: var(--danger);
+}
+
+/* Line tag: a 4px bar in the line's color, then the line's name in ink */
+.cc .linetag {
+  display: inline;
+  color: var(--ink);
+  font-weight: inherit;
+}
+.cc .linetag-bar {
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  margin-right: 7px;
+  vertical-align: middle;
+  background: light-dark(
+    var(--line-color),
+    var(--line-ink, var(--line-color))
+  );
+}
+
+/* Notice and floating status */
+.cc .notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 8px 24px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+}
+.cc .notice.alert {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.cc .notice button {
+  min-height: 26px;
+  padding: 2px 11px;
+  background: var(--paper);
+  color: inherit;
+}
+.cc :is(.progress, .toast) {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  padding: 8px 15px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  box-shadow: var(--pop);
+}
+
+/* Popover surface */
+.cc .bar-panel {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--pop);
+  color: var(--ink);
+  --focus: var(--accent);
+  overflow-y: auto;
+}
+
+/* Tables */
+.cc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cc :is(th, td) {
+  padding: 0 12px 0 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+.cc td {
+  height: 36px;
+}
+.cc thead th,
+.cc tbody tr:first-child > * {
+  border-top: 0;
+}
+.cc thead th {
+  padding-block: 8px;
+  border-bottom: 2px solid var(--table-rule);
+  background: var(--paper);
+  color: var(--table-head-ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cc :is(th, td):first-child {
+  padding-left: 8px;
+}
+.cc :is(th, td):last-child {
+  padding-right: 8px;
+}
+.cc .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cc .hot {
+  color: var(--warn);
+  font-weight: 600;
+}
+.cc tr[data-on] td {
+  background: var(--surface);
+}
+
+/* Figures: count buttons in the Supervisor board, split by hairlines */
+.cc .figures {
+  display: contents;
+}
+.cc .figures > * {
+  padding: 2px 16px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--board-ink);
+}
+.cc .figures > :first-child {
+  padding-left: 0;
+}
+.cc .figures > * + * {
+  border-left: 1px solid var(--board-line);
+}
+.cc .figures button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  font-weight: 400;
+  text-align: left;
+}
+.cc .figures button:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--board-ink);
+}
+.cc .figures button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 var(--board-ink);
+}
+.cc .figures button > span {
+  color: var(--board-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cc .figures strong {
+  color: var(--board-ink);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.cc .figures small {
+  color: var(--board-muted);
+  font-size: 12px;
+}
+
+/* Facts list */
+.cc .facts {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 9px 12px;
+  margin: 0;
+}
+.cc .facts dt {
+  color: var(--muted);
+}
+.cc .facts dd {
+  margin: 0;
+}

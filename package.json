@@ -1,0 +1,30 @@
+{
+  "name": "telnyx-voice-contact-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open-source browser contact center built on Telnyx Voice API media streaming, a StatefulActor audio relay, and a Next.js web console. No WebRTC SDK, no staff phone numbers required.",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "node scripts/package-clips.mjs && NODE_ENV=production next build --webpack && node scripts/post-build.mjs",
+    "start": "node server.mjs",
+    "test": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 node --test --test-concurrency=1 --test-force-exit $(ls tests/*.test.mjs | grep -v -E '^tests/(switches-off|off-vs-live)\\.test\\.mjs$') relay/tests/*.test.mjs",
+    "test:signin": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_PERSON_LOGIN=1 CC_SESSION_SECRET=test-signin-secret CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 node --test --test-concurrency=1 --test-force-exit $(ls tests/*.test.mjs | grep -v -E '^tests/(switches-off|off-vs-live)\\.test\\.mjs$')",
+    "test:off": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=0 CC_BUSY_LINES=0 CC_CALLBACKS=0 node --test --test-concurrency=1 --test-force-exit tests/switches-off.test.mjs tests/off-vs-live.test.mjs tests/menu-calls.test.mjs tests/release-switches.test.mjs",
+    "test:storm": "env -u TELNYX_API_KEY -u TELNYX_PUBLIC_KEY CC_TRANSFERS=1 CC_BUSY_LINES=1 CC_CALLBACKS=1 sh -c 'seeds=200; for a in \"$@\"; do case \"$a\" in --seeds=*) seeds=${a#--seeds=};; esac; done; STORM_SEEDS=$seeds exec node --test --test-concurrency=1 --test-force-exit tests/storm-seeds.test.mjs' sh"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "next": "^16.5.3",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
