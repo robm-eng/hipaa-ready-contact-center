@@ -11,7 +11,7 @@ An open-source **browser contact center** built on **Telnyx Voice API media stre
 
 ## 1. Overview & What You Get
 
-A working contact center you can run locally in minutes with fictional data, then deploy to Telnyx Edge for live calls. It is meant as a starting point for teams building voice workflows on Telnyx.
+A working contact center you can run locally in minutes with fictional data, then deploy to any host that serves public HTTPS for live calls. I deployed it on Telnyx Edge, so the sample manifests and the steps below use Edge. It is meant as a starting point for teams building voice workflows on Telnyx.
 
 | Area | Included |
 | --- | --- |
@@ -75,7 +75,8 @@ npm run build
 | Telnyx account | With API access. |
 | Voice API (Call Control) application | Its event webhook will point at your console. |
 | Phone number | Assigned to that Call Control application. |
-| Telnyx Edge CLI (`telnyx-edge`) | Installed and signed in (`telnyx-edge auth login`). See the [Edge quickstart](https://developers.telnyx.com/docs/edge-compute/quickstart). |
+| Somewhere to host the website | Any host that serves the console and relay over public HTTPS and supports long-lived WebSockets. It doesn't have to be Telnyx Edge, but that's how I did it, and Steps 2 to 4 use it. For other hosts, see [Alternative hosting](#alternative-hosting). |
+| Telnyx Edge CLI (`telnyx-edge`), if you host on Edge | Installed and signed in (`telnyx-edge auth login`). See the [Edge quickstart](https://developers.telnyx.com/docs/edge-compute/quickstart). |
 | Node.js 22.5+ and a clean git checkout | The pack scripts refuse a dirty or untracked working tree. |
 
 ### Step 2. Create the Edge resources and set the manifests
